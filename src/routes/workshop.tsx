@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Shell } from "@/components/shell";
 import { useDesk } from "@/lib/desk";
-import { costOf, layoutOf, serials } from "@/lib/neueklasse";
+import { costOf, pricedHouse, serials } from "@/lib/neueklasse";
 import { money } from "@/lib/catalog";
 
 export const Route = createFileRoute("/workshop")({
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/workshop")({
 function WorkshopPage() {
   const { station } = Route.useSearch();
   const quotes = useDesk((state) => state.quotes);
-  const plan = layoutOf(0);
+  const plan = pricedHouse("mini");
   const bill = costOf(plan);
   const hours = bill.cassettes * 2.7;
   return (

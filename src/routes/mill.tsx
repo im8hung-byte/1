@@ -6,7 +6,7 @@ export const Route = createFileRoute("/mill")({ component: MillPage });
 
 const BENCH = [
   { title: "Rack", body: "Neueklasse cassettes stand by code. Solid, glazed, door, service, upper. A layout is drawn from the rack, not cut as a one-off." },
-  { title: "Bench", body: "The joint is the same on every wall. Labour is an allowance per Neueklasse cassette, not a separate trade for each room." },
+  { title: "Bench", body: "The joint is the same on every wall. Labour is the bench minutes for that cassette, not a separate trade for each room." },
   { title: "Door", body: "The mill door is wide enough for a wall. A consignment leaves only when the books are settled and the enterprise dispatches it." },
 ];
 

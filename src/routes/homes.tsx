@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Shell } from "@/components/shell";
+import { HouseVolume } from "@/components/house-build";
 import { money } from "@/lib/catalog";
 import { costOf, cottage, squareHome, type Plan } from "@/lib/neueklasse";
 import { WallStudio } from "@/components/wall-studio";
@@ -21,14 +22,17 @@ function HomesPage() {
         <p className="text-xs tracking-[0.22em] text-sage">HOMES</p>
         <h1 className="mt-2 display text-pine">Make room for your life.</h1>
         <p className="mt-4 max-w-2xl text-sage">
-          A starting plan, made of Neueklasse cassettes. The figure is the cassettes. It excludes structure, site, roof, floors, finishes, transport, installation and taxes. It is not a binding offer.
+          A starting plan, made of Neueklasse cassettes. The figure includes the wall pieces, the short upper row, the roof, and four Greenwood square tubes, 3 by 3 inches, 10 gauge, 20 ft, at J$16,495 each. The floor in these three is a slab, so no floor pieces are counted. The page does not print whether GCT is inside the tube price, so tax is not added. It does not include the site or the carry. It is not a binding offer.
         </p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {STARTS.map((item) => (
-            <button key={item.name} type="button" onClick={() => setPicked(item.plan)} className="border border-line bg-paper p-5 text-left">
-              <h2 className="text-2xl text-pine">{item.name}</h2>
-              <p className="mt-1 text-sm text-sage">{item.line}</p>
-              <p className="mt-4 text-pine">{money(costOf(item.plan).total)}</p>
+            <button key={item.name} type="button" onClick={() => setPicked(item.plan)} className="border border-line bg-paper text-left">
+              <HouseVolume plan={item.plan} />
+              <span className="block p-5">
+                <h2 className="text-2xl text-pine">{item.name}</h2>
+                <p className="mt-1 text-sm text-sage">{item.line}</p>
+                <p className="mt-4 text-pine">{money(costOf(item.plan).total)}</p>
+              </span>
             </button>
           ))}
         </div>

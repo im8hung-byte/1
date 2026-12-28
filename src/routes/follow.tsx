@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Field, Shell, controlClass } from "@/components/shell";
+import { HouseVolume, displayHouse } from "@/components/house-build";
 import { LAYOUTS, PANEL_NAMES, benchDays, money, quotePlan, type PanelCode } from "@/lib/catalog";
 import { floorOf, useDesk, type Quote } from "@/lib/desk";
 
@@ -65,7 +66,9 @@ function FollowPage() {
               {quote.parish}
               {quote.layoutId === "pieces" ? " · cassettes, no house plan" : layout ? ` · ${quote.copies} × ${layout.name}` : ""}
             </p>
+            {layout && quote.layoutId !== "pieces" ? <HouseVolume plan={displayHouse(layout.id, quote.shellFloor === "ply" ? "ply" : "slab")} /> : null}
             <p className="mt-6 font-serif text-5xl text-pine">{plan ? money(plan.price) : "—"}</p>
+            {typeof quote.asked === "number" ? <p className="mt-2 text-sm text-sage">Held at scale {quote.scale ?? 100}. A later move of the scale does not change this request.</p> : null}
             <p className="mt-2 text-sm text-sage">
               {plan ? `${plan.panels} cassettes` : ""}
               {days ? ` · about ${days} shop day${days === 1 ? "" : "s"} after the books are settled` : ""}
@@ -73,7 +76,9 @@ function FollowPage() {
             {quote.status === "conditional" ? (
               <p className="mt-4 text-sm text-pine">One cassette is short. The order is approved. It proceeds when the books are settled.</p>
             ) : null}
-            {at < 0 ? (
+            {quote.status === "recalled" ? (
+              <p className="mt-6 text-pine">The cassettes are back in inventory.</p>
+            ) : at < 0 ? (
               <p className="mt-6 text-pine">Closed. Nothing was reserved.</p>
             ) : (
               <ol className="mt-6 grid gap-2">

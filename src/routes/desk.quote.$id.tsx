@@ -9,15 +9,16 @@ function QuotePage() {
   const { id } = Route.useParams();
   const quote = useDesk((state) => state.quotes.find((item) => item.id === id));
   const acceptQuote = useDesk((state) => state.acceptQuote);
+  const callBack = useDesk((state) => state.callBack);
   const closeQuote = useDesk((state) => state.closeQuote);
   const settleQuote = useDesk((state) => state.settleQuote);
   const dispatchQuote = useDesk((state) => state.dispatchQuote);
   const markStock = useDesk((state) => state.markStock);
   const takeDeposit = useDesk((state) => state.takeDeposit);
-  const tickets = useDesk((state) => (state.tickets ?? []).filter((item) => item.quoteId === id));
-  const quotes = useDesk((state) => state.quotes);
   const allTickets = useDesk((state) => state.tickets);
+  const quotes = useDesk((state) => state.quotes);
   const paid = useDesk((state) => cashIn(state.cash, id));
+  const tickets = (allTickets ?? []).filter((item) => item.quoteId === id);
   const [error, setError] = useState("");
   const [deposit, setDeposit] = useState(0);
   const [service, setService] = useState("");
@@ -91,6 +92,83 @@ function QuotePage() {
                     <td className="px-3 py-2">{money(plan.byCode[code] * PANEL_RATES[code])}</td>
                   </tr>
                 ))}
+                {plan.tubes > 0 ? (
+                  <tr className="border-b border-line">
+                    <td className="px-3 py-2">Greenwood 3×3 tube, 10 gauge, 20 ft</td>
+                    <td className="px-3 py-2">{plan.tubes}</td>
+                    <td className="px-3 py-2">{plan.tubeAmount > 0 ? money(plan.tubeAmount) : "No published price"}</td>
+                  </tr>
+                ) : null}
+                {plan.gutters > 0 ? (
+                  <tr className="border-b border-line">
+                    <td className="px-3 py-2">Greenwood PVC gutter, 6 in × 13 ft</td>
+                    <td className="px-3 py-2">{plan.gutters}</td>
+                    <td className="px-3 py-2">{money(plan.gutterAmount)}</td>
+                  </tr>
+                ) : null}
+                {plan.joints > 0 ? (
+                  <tr className="border-b border-line">
+                    <td className="px-3 py-2">PVC gutter joint bracket, 6 in</td>
+                    <td className="px-3 py-2">{plan.joints}</td>
+                    <td className="px-3 py-2">{money(plan.jointAmount)}</td>
+                  </tr>
+                ) : null}
+                {plan.ends > 0 ? (
+                  <tr className="border-b border-line">
+                    <td className="px-3 py-2">PVC gutter stop end, 6 in</td>
+                    <td className="px-3 py-2">{plan.ends}</td>
+                    <td className="px-3 py-2">{money(plan.endAmount)}</td>
+                  </tr>
+                ) : null}
+                {plan.outlets > 0 ? (
+                  <tr className="border-b border-line">
+                    <td className="px-3 py-2">PVC gutter running outlet, 6 in, on the back</td>
+                    <td className="px-3 py-2">{plan.outlets}</td>
+                    <td className="px-3 py-2">{money(plan.outletAmount)}</td>
+                  </tr>
+                ) : null}
+                {plan.supports > 0 ? (
+                  <tr className="border-b border-line">
+                    <td className="px-3 py-2">PVC gutter support, 6 in, at 1 m</td>
+                    <td className="px-3 py-2">{plan.supports}</td>
+                    <td className="px-3 py-2">{money(plan.supportAmount)}</td>
+                  </tr>
+                ) : null}
+                {plan.pipes > 0 ? (
+                  <tr className="border-b border-line">
+                    <td className="px-3 py-2">PVC downpipe, 3 in × 13 in</td>
+                    <td className="px-3 py-2">{plan.pipes}</td>
+                    <td className="px-3 py-2">{money(plan.pipeAmount)}</td>
+                  </tr>
+                ) : null}
+                {plan.connectors > 0 ? (
+                  <tr className="border-b border-line">
+                    <td className="px-3 py-2">PVC downpipe connector, 3 in</td>
+                    <td className="px-3 py-2">{plan.connectors}</td>
+                    <td className="px-3 py-2">{money(plan.connectorAmount)}</td>
+                  </tr>
+                ) : null}
+                {plan.clips > 0 ? (
+                  <tr className="border-b border-line">
+                    <td className="px-3 py-2">PVC downpipe clip, 3 in, at 1.8 m</td>
+                    <td className="px-3 py-2">{plan.clips}</td>
+                    <td className="px-3 py-2">{money(plan.clipAmount)}</td>
+                  </tr>
+                ) : null}
+                {plan.bends > 0 ? (
+                  <tr className="border-b border-line">
+                    <td className="px-3 py-2">PVC pipe bend, 92°</td>
+                    <td className="px-3 py-2">{plan.bends}</td>
+                    <td className="px-3 py-2">{money(plan.bendAmount)}</td>
+                  </tr>
+                ) : null}
+                {plan.shoes > 0 ? (
+                  <tr className="border-b border-line">
+                    <td className="px-3 py-2">PVC shoe, 3 in, at the ground</td>
+                    <td className="px-3 py-2">{plan.shoes}</td>
+                    <td className="px-3 py-2">{money(plan.shoeAmount)}</td>
+                  </tr>
+                ) : null}
               </tbody>
             </table>
           </div>
@@ -137,19 +215,27 @@ function QuotePage() {
       <aside className="h-fit border border-line bg-paper p-5">
         <p className="text-sm text-sage">Modelled</p>
         <p className="mt-1 font-serif text-3xl text-pine">{plan ? money(plan.price) : "—"}</p>
+        <p className="mt-2 text-sm text-sage">{typeof quote.asked === "number" ? `Held at scale ${quote.scale ?? 100}. A later move of the scale does not change this request.` : "This request has no held price, so it follows the scale."}</p>
         <p className="mt-2 text-sm text-sage">{plan ? `${plan.panels} Neueklasse cassettes · contribution ${money(plan.contribution)}` : ""}</p>
         <div className="mt-5 flex flex-col gap-2">
-          {quote.status === "open" || quote.status === "conditional" ? (
+          {quote.status === "open" ? (
             <>
               <button type="button" className="bg-pine px-3 py-3 text-sm text-cream" onClick={() => setError(acceptQuote(quote.id))}>
-                {quote.status === "conditional" ? "Clear the condition" : "Accept and reserve"}
+                Accept and reserve
               </button>
-              <button type="button" className="border border-line px-3 py-3 text-sm" onClick={() => closeQuote(quote.id)}>
+              <button type="button" className="border border-line px-3 py-3 text-sm" onClick={() => { closeQuote(quote.id); setError(""); }}>
                 Close
               </button>
             </>
           ) : null}
-          {quote.status === "accepted" ? (
+          {quote.status === "conditional" ? (
+            <>
+              <button type="button" className="bg-pine px-3 py-3 text-sm text-cream" onClick={() => setError(acceptQuote(quote.id))}>
+                Clear the condition
+              </button>
+            </>
+          ) : null}
+          {(quote.status === "accepted" || quote.status === "conditional") ? (
             <>
               {quote.funded ? (
                 <p className="text-sm text-sage">The books are settled. The house has not left.</p>
@@ -158,7 +244,9 @@ function QuotePage() {
                   Settle the books
                 </button>
               )}
-              {!quote.stock ? (
+              {quote.status === "conditional" ? (
+                <p className="text-sm text-sage">One code is short. The order is approved. It is made after the books are settled.</p>
+              ) : !quote.stock ? (
                 <button type="button" className="border border-line px-3 py-3 text-sm" onClick={() => setError(markStock(quote.id))}>
                   This is stock
                 </button>
@@ -170,12 +258,31 @@ function QuotePage() {
                   Dispatch
                 </button>
               ) : null}
+              <button type="button" className="border border-line px-3 py-3 text-sm" onClick={() => setError(callBack(quote.id))}>
+                Back to inventory
+              </button>
             </>
           ) : null}
           {quote.status === "dispatched" ? (
-            <Link to="/desk/accounts" className="bg-pine px-3 py-3 text-center text-sm text-cream">
-              Settle in accounts
-            </Link>
+            <>
+              <Link to="/desk/accounts" className="bg-pine px-3 py-3 text-center text-sm text-cream">
+                Settle in accounts
+              </Link>
+              <button type="button" className="border border-line px-3 py-3 text-sm" onClick={() => setError(callBack(quote.id))}>
+                Back to inventory
+              </button>
+            </>
+          ) : null}
+          {quote.status === "recalled" ? (
+            <p className="text-sm text-sage">The cassettes are back in inventory.</p>
+          ) : null}
+          {quote.status === "display" ? (
+            <>
+              <p className="text-sm text-sage">The reward programme is off.</p>
+              <button type="button" className="border border-line px-3 py-3 text-sm" onClick={() => setError(callBack(quote.id))}>
+                Back to inventory
+              </button>
+            </>
           ) : null}
           <Link to="/follow" search={{ id: quote.id }} className="px-3 py-2 text-center text-sm text-pine">
             Public follow link

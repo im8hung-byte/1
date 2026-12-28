@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/shell";
 import { EDITION } from "@/lib/edition";
-import { BIN, CEMENT_RANGE, OFFERS, PENDING, RELEASE, TAX, TIMBER, gctOn, money, skus, takeFromBin, timberPerPanel } from "@/lib/supplies";
+import { BIN, CEMENT_RANGE, KBAN_TUBES, MARKET, MARKET_FX, OFFERS, PENDING, RELEASE, TAX, TIMBER, gctOn, money, skus, takeFromBin, timberPerPanel } from "@/lib/supplies";
 
 export const Route = createFileRoute("/supplies")({ component: Page });
 
@@ -60,6 +60,19 @@ function Page() {
           <p className="mt-4 text-sm text-sage">{CEMENT_RANGE.note} {money(CEMENT_RANGE.low)} to {money(CEMENT_RANGE.high)} a {CEMENT_RANGE.bag} bag. The Hardware & Lumber Carib bag above is the only named price.</p>
         </section>
         <section className="mt-12">
+          <h2 className="text-3xl text-pine">K-Ban hollow section.</h2>
+          <p className="mt-3 max-w-2xl text-sm text-sage">These are the K-Ban prices. None of them is the corner. The corner is Greenwood Plaza SEC-HOL-3X3-10G, a 3 in × 3 in tube, 10 gauge, 20 ft, at J$16,495. That page does not print whether GCT is inside the figure, so tax is not added. A corner is 124 inches. Two corners are 248 inches. The 20 ft stick is 240 inches, so one stick is one corner.</p>
+          <ul className="mt-4 divide-y divide-line text-sm">
+            {KBAN_TUBES.map((row) => (
+              <li key={row.sku} className="grid gap-1 py-3 md:grid-cols-[1.4fr_auto]">
+                <span className="text-pine">{row.sku}</span>
+                <span>{money(row.price)}</span>
+                <span className="text-sage md:col-span-2">{row.ref}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="mt-12">
           <h2 className="text-3xl text-pine">Windows, glass, zinc. Not yet signed.</h2>
           <p className="mt-3 max-w-2xl text-sage">
             Windows, glass, zinc and hinges are bought. They are not Neueklasse cassettes. Each is made to order. A small number is kept on hand and is cut when the line is quiet. An order takes the pieces on hand first. The rest is made for that order. Signing is pending through {RELEASE.until}.
@@ -75,6 +88,28 @@ function Page() {
                 </li>
               );
             })}
+          </ul>
+          <h2 className="mt-12 text-3xl text-pine">Home Depot, times three</h2>
+          <p className="mt-3 max-w-2xl text-sm text-sage">
+            A shelf price from Home Depot, or from Uline where Home Depot did not print one, times {MARKET_FX.factor}, at the Bank of Jamaica {MARKET_FX.side} rate of {MARKET_FX.usd} on {MARKET_FX.asOf}. The three covers import duty and tax. It is not a Jamaican quote, and it is not signed. A price already on a Jamaican shelf is not multiplied.
+          </p>
+          <ul className="mt-4 divide-y divide-line text-sm">
+            {MARKET.map((row) => (
+              <li key={row.code} className="grid gap-1 py-3 md:grid-cols-[1.4fr_auto]">
+                <span className="text-pine">{row.code} · {row.sku}</span>
+                <span>{money(row.price)} / {row.unit}</span>
+                <span className="text-sage md:col-span-2">{row.seller ?? "Home Depot"}. US${row.usd} × {MARKET_FX.factor} × {MARKET_FX.usd}. {row.ref}</span>
+              </li>
+            ))}
+          </ul>
+          <h2 className="mt-12 text-3xl text-pine">Still no printed price</h2>
+          <ul className="mt-4 list-disc pl-5 text-sm text-sage">
+            <li>The corner is Greenwood SEC-HOL-3X3-10G, 3 in × 3 in, 10 gauge, 20 ft, at J$16,495. The page does not print whether GCT is inside that figure, so it is not added.</li>
+            <li>K-Ban 2525-144 is still J$12,852 and still has no printed length. It is not the corner.</li>
+            <li>This roof is one slope, so it has no valley. The Graham’s valley piece is J$481. A search listing showed J$495.43. Neither printed a length, so it is not used.</li>
+            <li>Water leaves along the back. The front is high. A Greenwood PVC gutter is 6 in × 13 ft at J$3,195. Two sticks meet on a joint bracket at J$695. A run takes two stop ends at J$395 and one outlet at J$1,095. Mini’s back is four bays, the same length as the front.</li>
+            <li>Support brackets are J$195. Greenwood does not print a spacing. The count uses FloPlast’s published maximum of 1 metre for standard PVC gutter, with one bracket at each end. It is not a Greenwood instruction.</li>
+            <li>The downpipe is printed as 3 in × 13 in at J$2,995. One piece does not reach the ground. Mini’s drop is 104 inches, so the figure takes eight pipes and seven connectors at J$495. A house with an upper row drops 130 inches and takes ten pipes. A 92° bend at J$795 turns the water out of the outlet. A shoe at J$395 turns it off the wall. The 112° bend is also J$795 and is not in the figure. Clips are J$295, at FloPlast’s published maximum of 1.8 metres.</li>
           </ul>
         </section>
         <section className="mt-12 max-w-3xl">

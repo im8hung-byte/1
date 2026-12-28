@@ -25,7 +25,7 @@ function FloorPage() {
       {error ? <p className="mb-4 text-sm text-brass">{error}</p> : null}
       <div className="grid gap-3 md:grid-cols-4">
         {COLUMNS.map((status) => {
-          const rows = tickets.filter((item) => item.status === status && quotes.some((quote) => quote.id === item.quoteId && quote.status === "accepted"));
+          const rows = tickets.filter((item) => item.status === status && quotes.some((quote) => quote.id === item.quoteId && (quote.status === "accepted" || quote.status === "display")));
           const qty = rows.reduce((sum, item) => sum + item.qty, 0);
           return (
             <section key={status} className="border border-line bg-paper p-4">

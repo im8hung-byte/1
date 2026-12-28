@@ -1,8 +1,44 @@
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { DeskNav, Shell } from "@/components/shell";
 import { currentUser, useDesk } from "@/lib/desk";
+import { ruleOn } from "@/lib/rules";
+import { PRICE_SCALE } from "@/lib/scale";
 
 export const Route = createFileRoute("/desk")({ component: DeskLayout });
+
+function PriceScale() {
+  const scale = useDesk((state) => state.priceScale ?? PRICE_SCALE.base);
+  const setPriceScale = useDesk((state) => state.setPriceScale);
+  const switches = useDesk((state) => state.switches);
+  const users = useDesk((state) => state.users ?? []);
+  const sessionId = useDesk((state) => state.sessionId);
+  const user = currentUser({ users, sessionId });
+  const allowed = user?.role === "founder" || (user?.role === "staff" && ruleOn(switches, "deputy"));
+  const [error, setError] = useState("");
+
+  return (
+    <div className="mb-6 max-w-xl border border-line bg-paper p-4">
+      <p className="text-sm text-pine">Price scale {scale}. At 100 the counted price does not move.</p>
+      <input
+        className="mt-3 w-full"
+        type="range"
+        min={PRICE_SCALE.min}
+        max={PRICE_SCALE.max}
+        step={PRICE_SCALE.step}
+        value={scale}
+        disabled={!allowed}
+        onChange={(event) => setError(setPriceScale(Number(event.target.value)))}
+      />
+      <p className="mt-2 text-sm text-sage">
+        {allowed
+          ? "The cassette price moves with this mark. Tubes, the gutter, and the drop stay at their shelf prices."
+          : "Staff can move this only while deputy is on. Until then the price does not move."}
+      </p>
+      {error ? <p className="mt-2 text-sm text-brass">{error}</p> : null}
+    </div>
+  );
+}
 
 function DeskLayout() {
   const users = useDesk((state) => state.users ?? []);
@@ -35,6 +71,7 @@ function DeskLayout() {
               {user.name} · {user.role}
             </p>
             <DeskNav />
+            <PriceScale />
             <Outlet />
           </div>
         )}

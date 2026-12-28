@@ -11,7 +11,7 @@ const LABELS: Record<string, string> = {
   fixed: "Weekly overhead JMD",
   over: "Extra weekly line cost JMD",
   uplift: "Material change %",
-  stock: "Board unit cost JMD",
+  stock: "Replacement stick JMD. Zero keeps the timber already in the cassette",
   lag: "Collection delay, days",
   lead: "Supply lead, days",
   down: "Downtime %",

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Field, Shell, controlClass } from "@/components/shell";
+import { HouseVolume, displayHouse } from "@/components/house-build";
 import { CASSETTE_PHOTO, CASSETTE_SIZE, LAYOUTS, PANEL_NAMES, PARISHES, PIECE_USES, benchDays, money, planPieces, quotePlan, sellPrice, type PanelCode } from "@/lib/catalog";
 import { usePlant } from "@/lib/plant";
 import { currentUser, useDesk } from "@/lib/desk";
@@ -90,7 +91,7 @@ function RequestPage() {
           <p className="text-xs tracking-[0.22em] text-sage">REQUEST</p>
           <h1 className="mt-2 display text-pine">{loose ? "Ask for cassettes." : "Ask for a layout."}</h1>
           <p className="mt-4 text-sage">
-            A house plan, or a quantity with no house behind it. A fence, an outdoor shower, a deck wall, or a few bays to add later. This records a request. It does not take a payment.
+            A house plan, or a quantity with no house behind it. A fence, an outdoor shower, a deck wall, or a few bays to add later. This records a request. It does not take a payment. Sending holds this price. A later move of the scale does not change it.
           </p>
           {!user ? (
             <p className="mt-6 border border-line bg-paper p-4 text-sm">
@@ -229,6 +230,7 @@ function RequestPage() {
         {plan ? (
           <aside className="sticky top-24 h-fit border border-line bg-paper p-6">
             <p className="text-xs tracking-[0.16em] text-sage">{loose ? "CASSETTES" : plan.layout.name.toUpperCase()}</p>
+            {loose ? null : <HouseVolume plan={displayHouse(plan.layout.id, shellFloor)} />}
             <p className="mt-2 font-serif text-5xl text-pine">{money(plan.price)}</p>
             <p className="mt-2 text-sm text-sage">
               {plan.panels} cassettes
@@ -246,6 +248,72 @@ function RequestPage() {
                   </li>
                 ) : null,
               )}
+              {plan.tubes > 0 ? (
+                <li className="flex items-center justify-between gap-4">
+                  <span>{plan.tubes} × Greenwood 3×3 tube, 10 gauge, 20 ft</span>
+                  <span>{plan.tubeAmount > 0 ? money(plan.tubeAmount) : "No published price"}</span>
+                </li>
+              ) : null}
+              {plan.gutters > 0 ? (
+                <li className="flex items-center justify-between gap-4">
+                  <span>{plan.gutters} × Greenwood PVC gutter, 6 in × 13 ft</span>
+                  <span>{money(plan.gutterAmount)}</span>
+                </li>
+              ) : null}
+              {plan.joints > 0 ? (
+                <li className="flex items-center justify-between gap-4">
+                  <span>{plan.joints} × gutter joint, 6 in</span>
+                  <span>{money(plan.jointAmount)}</span>
+                </li>
+              ) : null}
+              {plan.ends > 0 ? (
+                <li className="flex items-center justify-between gap-4">
+                  <span>{plan.ends} × gutter stop end, 6 in</span>
+                  <span>{money(plan.endAmount)}</span>
+                </li>
+              ) : null}
+              {plan.outlets > 0 ? (
+                <li className="flex items-center justify-between gap-4">
+                  <span>{plan.outlets} × gutter outlet, 6 in, on the back</span>
+                  <span>{money(plan.outletAmount)}</span>
+                </li>
+              ) : null}
+              {plan.supports > 0 ? (
+                <li className="flex items-center justify-between gap-4">
+                  <span>{plan.supports} × gutter support, 6 in, at 1 m</span>
+                  <span>{money(plan.supportAmount)}</span>
+                </li>
+              ) : null}
+              {plan.pipes > 0 ? (
+                <li className="flex items-center justify-between gap-4">
+                  <span>{plan.pipes} × downpipe, 3 in × 13 in</span>
+                  <span>{money(plan.pipeAmount)}</span>
+                </li>
+              ) : null}
+              {plan.connectors > 0 ? (
+                <li className="flex items-center justify-between gap-4">
+                  <span>{plan.connectors} × downpipe connector, 3 in</span>
+                  <span>{money(plan.connectorAmount)}</span>
+                </li>
+              ) : null}
+              {plan.clips > 0 ? (
+                <li className="flex items-center justify-between gap-4">
+                  <span>{plan.clips} × downpipe clip, 3 in, at 1.8 m</span>
+                  <span>{money(plan.clipAmount)}</span>
+                </li>
+              ) : null}
+              {plan.bends > 0 ? (
+                <li className="flex items-center justify-between gap-4">
+                  <span>{plan.bends} × pipe bend, 92°</span>
+                  <span>{money(plan.bendAmount)}</span>
+                </li>
+              ) : null}
+              {plan.shoes > 0 ? (
+                <li className="flex items-center justify-between gap-4">
+                  <span>{plan.shoes} × shoe, 3 in, at the ground</span>
+                  <span>{money(plan.shoeAmount)}</span>
+                </li>
+              ) : null}
             </ul>
           </aside>
         ) : (

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/shell";
+import { HouseVolume, displayHouse } from "@/components/house-build";
 
 export const Route = createFileRoute("/guide")({ component: GuidePage });
 
@@ -16,7 +17,10 @@ function GuidePage() {
       <div className="mx-auto max-w-3xl px-6 py-16">
         <p className="text-sm text-[#6d645b]">The path</p>
         <h1 className="display mt-3">How a house moves.</h1>
-        <p className="mt-4 text-lg leading-8">You ask. The money is settled before anything is made. Then it is sent. Nothing on this site takes a card.</p>
+        <div className="mt-8 bg-[#f7f4ef]">
+          <HouseVolume plan={displayHouse("mini")} />
+        </div>
+        <p className="mt-4 text-lg leading-8">You ask. The money is settled before anything is made. Then it is sent. Nothing on this site takes a card. The privilege of the pieces is that you can learn them, repair them, and add to them yourself, the way people already do with a car.</p>
         <ol className="mt-10 divide-y divide-[#e4ddd2]">
           {STEPS.map((step) => (
             <li key={step.n} className="py-6">

@@ -9,6 +9,7 @@ function EnterPage() {
   const users = useDesk((state) => state.users ?? []);
   const sessionId = useDesk((state) => state.sessionId);
   const createFounder = useDesk((state) => state.createFounder);
+  const openCustomer = useDesk((state) => state.openCustomer);
   const signIn = useDesk((state) => state.signIn);
   const signOut = useDesk((state) => state.signOut);
   const user = currentUser({ users, sessionId });
@@ -19,8 +20,10 @@ function EnterPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
+  const [seat, setSeat] = useState(false);
+
   async function submit() {
-    const result = founderExists ? await signIn(email, password) : await createFounder(name, email, password);
+    const result = founderExists ? (seat ? await openCustomer(name, email, password) : await signIn(email, password)) : await createFounder(name, email, password);
     setError(result);
     if (!result) void navigate({ to: founderExists ? "/account" : "/desk" });
   }
@@ -29,10 +32,12 @@ function EnterPage() {
     <Shell>
       <div className="mx-auto max-w-xl px-5 py-12">
         <p className="text-xs tracking-[0.22em] text-sage">ENTER</p>
-        <h1 className="mt-2 display text-pine">{founderExists ? "Sign in" : "Open the founder account"}</h1>
+        <h1 className="mt-2 display text-pine">{founderExists ? (seat ? "Open your seat" : "Sign in") : "Open the founder account"}</h1>
         <p className="mt-4 text-sage">
           {founderExists
-            ? "Founder, staff, and customer use the same door. The seat decides what opens."
+            ? seat
+              ? "A customer seat can ask for a house. It does not open the desk, and it does not take a payment."
+              : "Founder, staff, and customer use the same door. The seat decides what opens."
             : "The first account is the founder. Choose a password of at least 8 characters. It is stored as a hash."}
         </p>
         {user ? (
@@ -47,7 +52,13 @@ function EnterPage() {
         ) : (
           <form className="mt-8 grid gap-4" onSubmit={(event) => event.preventDefault()}>
             {error ? <p className="border border-brass bg-paper p-3 text-sm text-brass">{error}</p> : null}
-            {founderExists ? null : (
+            {founderExists ? (
+              <div className="flex gap-2 text-sm">
+                <button type="button" className={`border px-3 py-2 ${seat ? "border-line text-sage" : "border-pine bg-pine text-cream"}`} onClick={() => setSeat(false)}>I have a seat</button>
+                <button type="button" className={`border px-3 py-2 ${seat ? "border-pine bg-pine text-cream" : "border-line text-sage"}`} onClick={() => setSeat(true)}>I am new</button>
+              </div>
+            ) : null}
+            {founderExists && !seat ? null : (
               <Field label="Name">
                 <input className={controlClass} value={name} onChange={(event) => setName(event.target.value)} required />
               </Field>
@@ -59,7 +70,7 @@ function EnterPage() {
               <input className={controlClass} type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
             </Field>
             <button type="button" className="bg-pine px-4 py-3 text-sm text-cream" onClick={() => void submit()}>
-              {founderExists ? "Sign in" : "Create the founder"}
+              {founderExists ? (seat ? "Open my seat" : "Sign in") : "Create the founder"}
             </button>
           </form>
         )}

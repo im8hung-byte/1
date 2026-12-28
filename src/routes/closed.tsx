@@ -5,7 +5,7 @@ import { useDesk } from "@/lib/desk";
 export const Route = createFileRoute("/closed")({ component: Page });
 
 function Page() {
-  const quotes = useDesk((state) => state.quotes.filter((quote) => quote.status === "closed" || quote.status === "settled"));
+  const quotes = useDesk((state) => state.quotes.filter((quote) => quote.status === "closed" || quote.status === "settled" || quote.status === "recalled"));
   return (
     <Shell>
       <div className="mx-auto max-w-3xl px-5 py-12">

@@ -77,9 +77,11 @@ function Row({
             <button type="button" className="bg-pine px-3 py-2 text-cream" onClick={() => onAccept(quote.id)}>
               {quote.status === "conditional" ? "Clear condition" : "Accept"}
             </button>
-            <button type="button" className="border border-line px-3 py-2" onClick={() => onClose(quote.id)}>
-              Close
-            </button>
+            {quote.status === "open" ? (
+              <button type="button" className="border border-line px-3 py-2" onClick={() => onClose(quote.id)}>
+                Close
+              </button>
+            ) : null}
           </div>
         ) : null}
       </td>

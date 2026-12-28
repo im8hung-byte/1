@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell } from "@/components/shell";
+import { HouseVolume, displayHouse } from "@/components/house-build";
 
 export const Route = createFileRoute("/home")({ component: Page });
 
@@ -16,6 +17,9 @@ function Page() {
       <div className="mx-auto max-w-5xl px-5 py-16">
         <p className="text-xs tracking-[0.18em] text-sage">THE HOUSE</p>
         <h1 className="mt-3 max-w-3xl text-6xl text-pine">Product, journal, and the questions.</h1>
+        <div className="mt-8 max-w-3xl bg-[#f7f4ef]">
+          <HouseVolume plan={displayHouse("base")} />
+        </div>
         <ul className="mt-12 divide-y divide-line">
           {ROOMS.map((room) => (
             <li key={room.to}>

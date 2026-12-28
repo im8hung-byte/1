@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Shell } from "@/components/shell";
 import { money } from "@/lib/catalog";
 import {
-  DEFAULT_PLANT,
   dayOf,
   nid,
   resetPlant,
@@ -66,22 +65,16 @@ function PlantPage() {
         <p className="text-xs tracking-[0.22em] text-sage">PLANT</p>
         <h1 className="mt-2 max-w-3xl display text-pine">Change the shop. The prices follow.</h1>
         <p className="mt-4 max-w-2xl text-sage">
-          Material, labour, staff, and machines live here. A cassette sells at material plus labour, times the markup. The day can make the smaller of the people and the machines. Tax stays out of the price unless you turn it on.
+          Material, labour, staff, and machines live here. A cassette sells at twice the materials and the labour. The only shared change to that price is the scale on the desk. The founder moves it, or staff while deputy is on. At 100 the counted price does not move. Tax stays out of the cassette unless you turn it on in this browser.
         </p>
         <p className="mt-4 text-sm text-pine">
           Today: {day.hands} people, {day.people} minutes from them, {day.machines} minutes from the machines. The bench gets {day.minutes}.
         </p>
 
         <section className="mt-10 grid gap-4 border-t border-line pt-6 md:grid-cols-4">
-          <Field label="Markup" value={plant.markup} onChange={(markup) => commit({ ...plant, markup })} />
           <Field label="Minutes a person" value={plant.dayMinutes} onChange={(dayMinutes) => commit({ ...plant, dayMinutes })} />
-          <Field label="GCT" value={plant.gct} step="0.001" onChange={(gct) => commit({ ...plant, gct })} />
-          <Field label="SCT" value={plant.sct} step="0.001" onChange={(sct) => commit({ ...plant, sct })} />
         </section>
-        <label className="mt-4 flex items-center gap-3 text-sm text-pine">
-          <input type="checkbox" checked={plant.taxInPrice} onChange={(event) => commit({ ...plant, taxInPrice: event.target.checked })} />
-          Put GCT and SCT into the price on the site
-        </label>
+        <p className="mt-4 text-sm text-sage">GCT is the tax switch. It is not inside the cassette price. 15% is added only when that switch is on, and only on settlement.</p>
 
         <h2 className="mt-12 text-3xl text-pine">Cassettes</h2>
         <div className="mt-4 overflow-x-auto">
@@ -117,7 +110,7 @@ function PlantPage() {
 
         <h2 className="mt-12 text-3xl text-pine">Corners</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label="6×6 post, J$ each (0 keeps it out of the price)" value={plant.postPrice} onChange={(postPrice) => commit({ ...plant, postPrice })} />
+          <Field label="Greenwood 3×3 × 20 ft tube, J$ a length (0 keeps it out)" value={plant.postPrice} onChange={(postPrice) => commit({ ...plant, postPrice })} />
           <Field label="Steel angle, J$ a bar" value={plant.anglePrice} onChange={(anglePrice) => commit({ ...plant, anglePrice })} />
         </div>
 
@@ -166,7 +159,7 @@ function PlantPage() {
           <button type="button" className="border border-line px-4 py-3 text-sm text-pine" onClick={() => { resetPlant(); setNote("Back to the published figures."); }}>Reset</button>
         </div>
         {note ? <p className="mt-4 text-sm text-pine">{note}</p> : null}
-        <p className="mt-6 text-xs text-sage">Published markup {DEFAULT_PLANT.markup}. Reset returns to it. The file you export is the whole setting.</p>
+        <p className="mt-6 text-xs text-sage">The counted price is twice the materials and the labour. Reset returns the yard book. It does not move the scale. The file you export is the whole setting.</p>
       </div>
     </Shell>
   );
