@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: Ridge;
+  src: url("/type/DMSans_400Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Ridge;
+  src: url("/type/DMSans_700Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Display;
+  src: url("/type/PlayfairDisplay_400Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: Ridge, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Display, ui-serif, Georgia, serif;
+  --color-pine: #173c35;
+  --color-ink: #172f29;
+  --color-sage: #5e7167;
+  --color-cream: #f6f4ed;
+  --color-paper: #fcfaf5;
+  --color-brass: #b47b44;
+  --color-sand: #ecdabc;
+  --color-line: #d2d9d3;
+  --color-cedar: #895035;
+}
+
+@layer base {
+  html {
+    background: #f7f4ef;
+    color: #2a241e;
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    min-height: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .display {
+    font-size: clamp(2.1rem, 4vw, 3.25rem);
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    font-weight: 400;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 3px solid #b47b44;
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: #173c35;
+    color: #f6f4ed;
+  }
+}
+
+@media print {
+  header, footer, nav { display: none !important; }
+  body { background: white; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
