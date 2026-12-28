@@ -4,10 +4,15 @@ import { EDITION } from "@/lib/edition";
 
 const CUSTOMER = [
   { to: "/", label: "House" },
-  { to: "/showroom", label: "Wall" },
-  { to: "/housing", label: "Homes" },
+  { to: "/showroom", label: "Showroom" },
+  { to: "/build", label: "Build" },
+  { to: "/book", label: "Book" },
+  { to: "/library", label: "Papers" },
+  { to: "/housing", label: "Shop" },
+  { to: "/homes", label: "Homes" },
   { to: "/request", label: "Ask" },
   { to: "/help", label: "Read" },
+  { to: "/practice", label: "Learn" },
 ] as const;
 
 const SHOP = [
@@ -19,7 +24,7 @@ const SHOP = [
   { to: "/floor", label: "Floor" },
 ] as const;
 
-const OPEN_TO_A_CUSTOMER = ["/", "/housing", "/homes", "/layouts", "/showroom", "/request", "/help", "/follow", "/library", "/enter", "/login", "/account", "/change-password", "/closed", "/guide"];
+const OPEN_TO_A_CUSTOMER = ["/", "/build", "/book", "/practice", "/housing", "/homes", "/layouts", "/showroom", "/request", "/help", "/follow", "/library", "/enter", "/login", "/account", "/change-password", "/closed", "/guide"];
 
 function isCustomerPath(path: string) {
   return OPEN_TO_A_CUSTOMER.some((item) => path === item || (item !== "/" && path.startsWith(`${item}/`)));
@@ -43,14 +48,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
             {CUSTOMER.map((item) => {
               const active = item.to === "/" ? path === "/" : path === item.to || path.startsWith(`${item.to}/`);
               return (
-                <Link key={item.to} to={item.to} className={active ? "text-[#2a241e]" : "text-[#6d645b]"} aria-current={active ? "page" : undefined}>
+                <Link key={item.label} to={item.to} className={active ? "text-[#2a241e]" : "text-[#6d645b]"} aria-current={active ? "page" : undefined}>
                   {item.label}
                 </Link>
               );
             })}
           </nav>
           <div className="flex items-center gap-4 text-sm">
-            {shop ? <Link to="/desk" className="text-[#3d5c4e]">Shop</Link> : null}
             <Link to={role ? "/account" : "/enter"} className="text-[#6d645b]">{role ? "Yours" : "Sign in"}</Link>
           </div>
         </div>
@@ -79,8 +83,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </main>
       <footer className="mt-20 border-t border-[#e4ddd2]">
         <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-4 px-5 py-8 text-sm text-[#6d645b]">
-          <p>Bucht Werke, Jack’s Hill. A timber piece you can carry, keep, and add to.</p>
-          <p>Edition {EDITION.label}</p>
+          <p>Bucht Werke, Jack’s Hill. The privilege of a piece you can carry, know, repair, and add to.</p>
+          <p className="flex gap-4">
+            <Link to="/book" search={{ page: 1 }}>Book</Link>
+            <Link to="/library">Papers</Link>
+            <Link to="/guide">Path</Link>
+            <Link to="/practice">Learn</Link>
+            <Link to="/help">Read</Link>
+            <span>Edition {EDITION.label}</span>
+          </p>
         </div>
       </footer>
     </div>

@@ -190,9 +190,9 @@ export function WallStudio({ model = 0 }: { model?: number }) {
         </button>
       </div>
       <div className="grid gap-2">
-        <p className="text-sm text-pine">The bolt goes through the post into the 3.5 inch edge. The head is not on a face. A straight run uses the same bolt, edge to edge.</p>
+        <p className="text-sm text-pine">The bolt goes through the square tube into the 3.5 inch edge. The head is not on a face. A straight run uses the same bolt, edge to edge.</p>
         <div className="flex flex-wrap gap-2">
-          {CORNERS.map((item) => (
+          {CORNERS.filter((item) => item.id === "post").map((item) => (
             <button
               key={item.id}
               type="button"
@@ -200,7 +200,7 @@ export function WallStudio({ model = 0 }: { model?: number }) {
               className={`border px-3 py-2 text-left text-sm ${plan.corner === item.id ? "border-pine bg-pine text-cream" : "border-line text-pine"}`}
             >
               <span className="block">{item.name}</span>
-              <span className={plan.corner === item.id ? "text-cream/80" : "text-sage"}>{item.weight}</span>
+              <span className={plan.corner === item.id ? "text-cream/80" : "text-sage"}>{item.sku}</span>
             </button>
           ))}
         </div>
@@ -247,7 +247,7 @@ export function WallStudio({ model = 0 }: { model?: number }) {
             </p>
           </div>
           <button type="button" onClick={sendDesign} className="bg-pine px-5 py-3 text-sm text-cream">
-            Order this
+            Ask for this
           </button>
         </div>
         <ul className="mt-4 grid gap-1 text-sm">
@@ -287,6 +287,68 @@ export function WallStudio({ model = 0 }: { model?: number }) {
                 {bill.cornerPieces} × {bill.cornerName}
               </span>
               <span>{money(bill.cornerAmount)}</span>
+            </li>
+          ) : null}
+          {bill.gutterAmount ? (
+            <li className="flex justify-between gap-4">
+              <span>
+                {bill.gutterPieces} × gutter, 13 ft, on the back
+              </span>
+              <span>{money(bill.gutterAmount)}</span>
+            </li>
+          ) : null}
+          {bill.jointAmount ? (
+            <li className="flex justify-between gap-4">
+              <span>{bill.jointPieces} × gutter joint</span>
+              <span>{money(bill.jointAmount)}</span>
+            </li>
+          ) : null}
+          {bill.endAmount ? (
+            <li className="flex justify-between gap-4">
+              <span>{bill.endPieces} × stop end</span>
+              <span>{money(bill.endAmount)}</span>
+            </li>
+          ) : null}
+          {bill.outletAmount ? (
+            <li className="flex justify-between gap-4">
+              <span>{bill.outletPieces} × outlet, on the back</span>
+              <span>{money(bill.outletAmount)}</span>
+            </li>
+          ) : null}
+          {bill.supportAmount ? (
+            <li className="flex justify-between gap-4">
+              <span>{bill.supportPieces} × support, at 1 m</span>
+              <span>{money(bill.supportAmount)}</span>
+            </li>
+          ) : null}
+          {bill.pipeAmount ? (
+            <li className="flex justify-between gap-4">
+              <span>{bill.pipePieces} × downpipe, 13 in</span>
+              <span>{money(bill.pipeAmount)}</span>
+            </li>
+          ) : null}
+          {bill.connectorAmount ? (
+            <li className="flex justify-between gap-4">
+              <span>{bill.connectorPieces} × connector</span>
+              <span>{money(bill.connectorAmount)}</span>
+            </li>
+          ) : null}
+          {bill.clipAmount ? (
+            <li className="flex justify-between gap-4">
+              <span>{bill.clipPieces} × clip, at 1.8 m</span>
+              <span>{money(bill.clipAmount)}</span>
+            </li>
+          ) : null}
+          {bill.bendAmount ? (
+            <li className="flex justify-between gap-4">
+              <span>{bill.bendPieces} × bend, 92°</span>
+              <span>{money(bill.bendAmount)}</span>
+            </li>
+          ) : null}
+          {bill.shoeAmount ? (
+            <li className="flex justify-between gap-4">
+              <span>{bill.shoePieces} × shoe</span>
+              <span>{money(bill.shoeAmount)}</span>
             </li>
           ) : null}
         </ul>

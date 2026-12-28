@@ -1,22 +1,26 @@
 import { useEffect, useState } from "react";
 import { HouseBuild } from "@/components/house-build";
 import { CASSETTE_PHOTO } from "@/lib/catalog";
-import { CASSETTES, FRAME, SIDES, layoutOf } from "@/lib/neueklasse";
+import { CASSETTES, FRAME, SIDES, pricedHouse } from "@/lib/neueklasse";
 import { useDesk } from "@/lib/desk";
 import { ruleOn } from "@/lib/rules";
 
 const CODES = ["SO", "GL", "DR", "SV"] as const;
 
+function houseId(model: number) {
+  return model === 1 ? "base" : model === 4 ? "front" : "mini";
+}
+
 export function GarageBay() {
   const [model, setModel] = useState(0);
-  const [walls, setWalls] = useState<number[][]>(() => layoutOf(0).walls.map((row) => [...row]));
+  const [walls, setWalls] = useState<number[][]>(() => pricedHouse("mini").walls.map((row) => [...row]));
   const [side, setSide] = useState(0);
   const [bay, setBay] = useState(0);
   const [part, setPart] = useState(0);
   const [lift, setLift] = useState(42);
   const [checked, setChecked] = useState<string[]>([]);
   const [note, setNote] = useState("Select a bay, then a part, then fit it.");
-  const plan = layoutOf(model);
+  const plan = pricedHouse(houseId(model));
   const row = walls[side] ?? [];
   const seated = row[bay] ?? 0;
   const total = walls.reduce((sum, item) => sum + item.length, 0);
@@ -26,7 +30,7 @@ export function GarageBay() {
   const intake = useDesk((state) => ruleOn(state.switches, "intake"));
 
   useEffect(() => {
-    setWalls(layoutOf(model).walls.map((item) => [...item]));
+    setWalls(pricedHouse(houseId(model)).walls.map((item) => [...item]));
     setSide(0);
     setBay(0);
     setChecked([]);
@@ -38,7 +42,7 @@ export function GarageBay() {
       setNote("Intake is off. This wall stays on the lift.");
       return;
     }
-    const layoutId = ["mini", "base", "front"][model] ?? "base";
+    const layoutId = houseId(model);
     const id = addQuote({
       name: "Garage fit",
       parish: "St Andrew",
@@ -90,7 +94,7 @@ export function GarageBay() {
         </aside>
         <div className="relative min-h-[560px] bg-[#121816]">
           <HouseBuild
-            plan={{ ...plan, walls, upper: true, roof: true, floor: "slab" }}
+            plan={{ ...plan, walls }}
             selected={{ side, bay }}
             lift={lift}
             onPick={(nextSide, nextBay) => {
@@ -104,7 +108,7 @@ export function GarageBay() {
           <div className="mt-3 flex flex-wrap gap-2">
             {[0, 1, 4].map((index) => (
               <button key={index} type="button" onClick={() => setModel(index)} className={`px-2 py-1 text-xs ${model === index ? "bg-white text-[#121816]" : "border border-white/20"}`}>
-                {layoutOf(index).title}
+                {pricedHouse(houseId(index)).title}
               </button>
             ))}
           </div>

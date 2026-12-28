@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { layoutOf, serials } from "@/lib/neueklasse";
+import { pricedHouse, serials } from "@/lib/neueklasse";
 
 const ZONES = ["Planning", "Assembly", "Inspection", "Packed", "In transit", "Received", "Hold"] as const;
 
 type Panel = { id: string; code: string; wall: string; bay: number; zone: number; rack: string };
 
 function start(): Panel[] {
-  return serials(layoutOf(0)).map((item) => ({ ...item, zone: 0, rack: "" }));
+  return serials(pricedHouse("mini")).map((item) => ({ ...item, zone: 0, rack: "" }));
 }
 
 export function PanelBoard({ practice }: { practice?: boolean }) {

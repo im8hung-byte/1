@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AccountsRouteImport } from './routes/accounts'
+import { Route as BookRouteImport } from './routes/book'
+import { Route as BuildRouteImport } from './routes/build'
 import { Route as BuilderBriefRouteImport } from './routes/builder-brief'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as CapitalRouteImport } from './routes/capital'
@@ -95,6 +97,16 @@ const AccountRoute = AccountRouteImport.update({
 const AccountsRoute = AccountsRouteImport.update({
   id: '/accounts',
   path: '/accounts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookRoute = BookRouteImport.update({
+  id: '/book',
+  path: '/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuildRoute = BuildRouteImport.update({
+  id: '/build',
+  path: '/build',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BuilderBriefRoute = BuilderBriefRouteImport.update({
@@ -447,6 +459,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/accounts': typeof AccountsRoute
+  '/book': typeof BookRoute
+  '/build': typeof BuildRoute
   '/builder-brief': typeof BuilderBriefRoute
   '/business': typeof BusinessRoute
   '/capital': typeof CapitalRoute
@@ -521,6 +535,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/accounts': typeof AccountsRoute
+  '/book': typeof BookRoute
+  '/build': typeof BuildRoute
   '/builder-brief': typeof BuilderBriefRoute
   '/business': typeof BusinessRoute
   '/capital': typeof CapitalRoute
@@ -595,6 +611,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/accounts': typeof AccountsRoute
+  '/book': typeof BookRoute
+  '/build': typeof BuildRoute
   '/builder-brief': typeof BuilderBriefRoute
   '/business': typeof BusinessRoute
   '/capital': typeof CapitalRoute
@@ -671,6 +689,8 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/accounts'
+    | '/book'
+    | '/build'
     | '/builder-brief'
     | '/business'
     | '/capital'
@@ -745,6 +765,8 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/accounts'
+    | '/book'
+    | '/build'
     | '/builder-brief'
     | '/business'
     | '/capital'
@@ -818,6 +840,8 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/accounts'
+    | '/book'
+    | '/build'
     | '/builder-brief'
     | '/business'
     | '/capital'
@@ -893,6 +917,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   AccountsRoute: typeof AccountsRoute
+  BookRoute: typeof BookRoute
+  BuildRoute: typeof BuildRoute
   BuilderBriefRoute: typeof BuilderBriefRoute
   BusinessRoute: typeof BusinessRoute
   CapitalRoute: typeof CapitalRoute
@@ -974,6 +1000,20 @@ declare module '@tanstack/react-router' {
       path: '/accounts'
       fullPath: '/accounts'
       preLoaderRoute: typeof AccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book': {
+      id: '/book'
+      path: '/book'
+      fullPath: '/book'
+      preLoaderRoute: typeof BookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/build': {
+      id: '/build'
+      path: '/build'
+      fullPath: '/build'
+      preLoaderRoute: typeof BuildRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/builder-brief': {
@@ -1496,6 +1536,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   AccountsRoute: AccountsRoute,
+  BookRoute: BookRoute,
+  BuildRoute: BuildRoute,
   BuilderBriefRoute: BuilderBriefRoute,
   BusinessRoute: BusinessRoute,
   CapitalRoute: CapitalRoute,

@@ -4,7 +4,7 @@ import { quotesBW } from "@/lib/nk/engine.mjs";
 import { parts as sourceParts } from "@/lib/nk/parts.mjs";
 import { ruleOn } from "@/lib/rules";
 import { cassetteCost, CASSETTES, WORKS, worksByCode, WORKS_UNTIL, type WorksLine } from "@/lib/works";
-import { binFor } from "@/lib/supplies";
+import { binFor, marketFor } from "@/lib/supplies";
 
 type Part = [string, string, string, string, string, string];
 type Offer = { vendor: string; qty: number; cost: number; extra: number; until: string };
@@ -42,7 +42,7 @@ export function PartRegister() {
   const [cost, setCost] = useState("");
   const [extra, setExtra] = useState("0");
   const [until, setUntil] = useState("");
-  const [notice, setNotice] = useState(`${WORKS.length} of 38 lines have a works cost through ${WORKS_UNTIL}. The rest are cut here and still have no price.`);
+  const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
   const stamp = today();
   const released = ruleOn(useDesk((state) => state.switches), "supplier");
@@ -54,7 +54,9 @@ export function PartRegister() {
     const works = made[code] as WorksLine | undefined;
     if (works) return [{ vendor: works.vendor, qty: 1, cost: works.cost, extra: 0, until: WORKS_UNTIL }];
     const bought = binFor(code);
-    return bought ? [{ vendor: `Not signed · ${bought.seller}`, qty: 1, cost: bought.price, extra: 0, until: WORKS_UNTIL }] : [];
+    if (bought) return [{ vendor: `Not signed · ${bought.seller}`, qty: 1, cost: bought.price, extra: 0, until: WORKS_UNTIL }];
+    const market = marketFor(code);
+    return market ? [{ vendor: `${market.seller ?? "Home Depot"} ×3 · not a Jamaican quote`, qty: 1, cost: market.price, extra: 0, until: "2026-12-28" }] : [];
   }
 
   useEffect(() => {
@@ -67,6 +69,10 @@ export function PartRegister() {
   }, []);
 
   const current = useMemo(() => PARTS.filter((part) => liveOffers(part[0]).length > 0).length, [book, stamp]);
+  const worksCount = PARTS.filter((part) => made[part[0]]).length;
+  const unsignedCount = PARTS.filter((part) => !made[part[0]] && binFor(part[0])).length;
+  const marketCount = PARTS.filter((part) => !made[part[0]] && !binFor(part[0]) && marketFor(part[0])).length;
+  const openCount = PARTS.length - worksCount - unsignedCount - marketCount;
   const shown = PARTS.filter((part) => `${part[0]} ${part[1]} ${part[2]} ${part[5]}`.toLowerCase().includes(query.trim().toLowerCase()));
   const selected = PARTS.find((part) => part[0] === code) ?? PARTS[0];
 
@@ -75,7 +81,7 @@ export function PartRegister() {
     localStorage.setItem(KEY, JSON.stringify(next));
     const live = PARTS.filter((part) => {
       const typed = (next[part[0]] ?? []).some((offer) => offer.until >= stamp);
-      return typed || Boolean(made[part[0]]) || Boolean(binFor(part[0]));
+      return typed || Boolean(made[part[0]]) || Boolean(binFor(part[0])) || Boolean(marketFor(part[0]));
     }).length;
     setNotice(`${message} ${live} of 38 lines are current.`);
   }
@@ -125,7 +131,7 @@ export function PartRegister() {
       <p className="text-xs tracking-[0.18em] text-sage">38 LINES</p>
       <h2 className="mt-2 display text-pine">The purchasing register.</h2>
       <p className="mt-3 max-w-2xl text-sage">
-        These are the 38 lines a Neueklasse cassette is made from. {WORKS.length} are costed in the works. Glass, windows, hinges and zinc are on the unsigned list, with a small bin. A line you type replaces either. The lines with no price are still open. Supplier prices are {released ? "released, so a current line may be cited" : "not released. The works costs stay visible and are not a quote"}.
+        These are the 38 lines a Neueklasse cassette is made from. {worksCount} have a works cost. {unsignedCount} more have a published Jamaican price that is not signed. {marketCount} have a foreign shelf price, times three, at the Bank of Jamaica selling rate. Eighteen of those are Home Depot. The numbered tag is Uline. {openCount === 0 ? "None of the 38 is without a figure." : `${openCount} still have no price.`} A line you type replaces any of them. Supplier prices are {released ? "released, so a current line may be cited" : "not released. The works costs stay visible and are not a quote"}. {current} of 38 are current in this browser.
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {CASSETTES.map((cassette) => (
@@ -173,12 +179,13 @@ export function PartRegister() {
           const offers = liveOffers(part[0]);
           const typed = (book[part[0]] ?? []).some((offer) => offer.until >= stamp);
           const bought = binFor(part[0]);
-          const basis = typed ? undefined : made[part[0]]?.basis ?? (bought ? `${bought.ref} ${bought.onHand} on hand. The rest of an order is made then.` : undefined);
+          const market = marketFor(part[0]);
+          const basis = typed ? undefined : made[part[0]]?.basis ?? (bought ? `${bought.ref} ${bought.onHand} on hand. The rest of an order is made then.` : market?.ref);
           return (
             <li key={part[0]} className="border border-line px-3 py-3 text-sm">
               <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-pine">{part[0]} · {part[1]}</span>
-                <span className="text-sage">{offers.length ? (typed ? "Your offer" : made[part[0]] ? "Works cost" : "Not signed") : "No price"}</span>
+                <span className="text-sage">{offers.length ? (typed ? "Your offer" : made[part[0]] ? "Works cost" : bought ? "Not signed" : "Market ×3") : "No price"}</span>
               </div>
               <p className="mt-1 text-sage">{part[5]}</p>
               {basis ? <p className="mt-1 text-sage">{basis}</p> : null}

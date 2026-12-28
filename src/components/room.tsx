@@ -2,15 +2,15 @@ import { Shell } from "@/components/shell";
 import { ROOMS, type RoomId } from "@/lib/rooms";
 
 const PICTURE: Partial<Record<RoomId, [string, string]>> = {
-  studio: ["/photos/product/house.jpg", "A house of whole cassettes, with the roof set on top."],
-  design: ["/photos/product/house.jpg", "Lower cassettes, an upper band, a zinc roof added above."],
+  studio: ["/photos/product/solid.jpg", "Plywood in a wood frame. Bolts stay on the edge."],
+  design: ["/photos/product/solid.jpg", "The piece, before it is a wall."],
   enterprise: ["/photos/product/scale.jpg", "One cassette, beside a person, on the hill."],
   structure: ["/photos/product/solid.jpg", "Plywood in a wood frame. Bolts stay on the edge."],
   tower: ["/photos/product/upper.jpg", "The short upper cassette."],
   zone: ["/photos/product/solid.jpg", "The piece the bench cuts."],
   line: ["/photos/product/solid.jpg", "The same piece, through the shop."],
   operating: ["/photos/product/scale.jpg", "Tall enough to walk beside."],
-  business: ["/photos/product/house.jpg", "The house on the hill."],
+  business: ["/photos/product/scale.jpg", "The piece, at the size of a person."],
   team: ["/photos/product/scale.jpg", "The piece, at the size of a person."],
   evidence: ["/photos/product/solid.jpg", "The piece itself."],
 };

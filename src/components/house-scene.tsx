@@ -1,15 +1,14 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import { ContactShadows, OrbitControls, useTexture } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useRef } from "react";
-import * as THREE from "three";
+import { ContactShadows, OrbitControls } from "@react-three/drei";
+import { Suspense, useEffect, useMemo } from "react";
 import { FRAME, spanInches, type Plan } from "@/lib/neueklasse";
 import { slots } from "@/lib/assembly";
 
-const WOOD = "#e4c89a";
-const PLY = "#f0d7ae";
-const POST = "#6a4630";
-const STEEL = "#9aa0a4";
-const ZINC = "#c5cacd";
+const WOOD = "#4a2814";
+const PLY = "#f7ead0";
+const POST = "#6e767c";
+const ZINC = "#6e787f";
+const STILE = 1.5;
 
 export function HouseScene({
   plan,
@@ -29,81 +28,63 @@ export function HouseScene({
   inside?: boolean;
 }) {
   const front = plan.walls[0]?.length ?? 1;
-  const sides = plan.walls[1]?.length ?? 0;
-  const spanX = spanInches(front);
-  const spanZ = sides ? spanInches(sides) : FRAME.width;
-  const dist = Math.max(spanX, spanZ, 140);
-
+  const span = Math.max(spanInches(front), FRAME.width);
+  const height = FRAME.lower + (plan.upper ? FRAME.upper : 0) + FRAME.depth + 28;
+  const dist = Math.max(height, span + 36) * 2.15;
   return (
-    <Canvas
-      shadows
-      dpr={[1, 1.5]}
-      camera={{ position: [dist * 1.2, dist * 0.7, dist * 1.45], fov: 34, near: 0.5, far: 8000 }}
-      style={{ height: "78svh", minHeight: 560, background: "#f5f5f7" }}
-    >
-      <color attach="background" args={["#f5f5f7"]} />
-      <hemisphereLight args={["#ffffff", "#d9d4cc", 0.9]} />
-      <ambientLight intensity={0.45} />
-      <directionalLight position={[160, 280, 180]} intensity={1.35} />
-      <Suspense fallback={null}>
-        <Rig inside={inside} dist={dist} />
-        <group position={[0, ((lift - 100) / 100) * 36, 0]}>
-          <House plan={plan} reveal={reveal} selected={selected} onPick={onPick} showFigure={showFigure} spanX={spanX} spanZ={spanZ} />
-        </group>
-        <ContactShadows position={[0, 0.02, 0]} opacity={0.22} scale={dist * 2.4} blur={2.4} far={240} />
-      </Suspense>
-    </Canvas>
+    <div className="h-[78svh] min-h-[560px] bg-[#e4dfd4]">
+      <Canvas
+        shadows
+        gl={{ preserveDrawingBuffer: true, antialias: true }}
+        camera={{ position: [dist * 0.62, 86, dist * 0.9], fov: 28, near: 0.1, far: 8000 }}
+      >
+        <color attach="background" args={["#e4dfd4"]} />
+        <ambientLight intensity={0.85} />
+        <directionalLight position={[120, 220, 80]} intensity={1.6} castShadow />
+        <Suspense fallback={null}>
+          <View inside={inside} lift={lift} span={span} height={height} dist={dist} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.6, 0]} receiveShadow>
+            <planeGeometry args={[span * 0.9, span * 0.9]} />
+            <meshStandardMaterial color="#7d8b62" roughness={1} />
+          </mesh>
+          <Assembly plan={plan} reveal={reveal} selected={selected} onPick={onPick} showFigure={showFigure} />
+          <ContactShadows position={[0, 0, 0]} opacity={0.28} scale={span * 2} blur={2.4} far={40} />
+        </Suspense>
+        <OrbitControls target={[0, 64, 0]} maxPolarAngle={Math.PI / 2.05} />
+      </Canvas>
+    </div>
   );
 }
 
-function Rig({ inside, dist }: { inside: boolean; dist: number }) {
-  const controls = useRef<{ target: THREE.Vector3; object: THREE.Camera; update: () => void }>(null);
+function View({ inside, lift, span, height, dist }: { inside: boolean; lift: number; span: number; height: number; dist: number }) {
   const { camera } = useThree();
   useEffect(() => {
-    const rig = controls.current;
-    if (!rig) return;
-    if (inside) {
-      camera.position.set(0, 62, 10);
-      rig.target.set(0, 58, spanTarget(dist));
-    } else {
-      camera.position.set(dist * 1.2, dist * 0.7, dist * 1.45);
-      rig.target.set(0, 64, 0);
-    }
-    rig.update();
-  }, [inside, dist, camera]);
-  return (
-    <OrbitControls
-      ref={controls as never}
-      enablePan={false}
-      maxPolarAngle={Math.PI / 2.04}
-      minDistance={inside ? 10 : 30}
-      maxDistance={dist * 3}
-    />
-  );
+    if (inside) camera.position.set(0, 62, 18);
+    else camera.position.set(dist * 0.62, 86, dist * 0.9);
+    camera.lookAt(0, 52, 0);
+  }, [camera, inside, lift, span, height, dist]);
+  return null;
 }
 
-function spanTarget(dist: number) {
-  return Math.min(80, dist * 0.25);
-}
-
-function House({
-  plan, reveal, selected, onPick, showFigure, spanX, spanZ,
+function Assembly({
+  plan, reveal, selected, onPick, showFigure,
 }: {
   plan: Plan;
   reveal?: number;
   selected?: { side: number; bay: number };
   onPick?: (side: number, bay: number) => void;
   showFigure: boolean;
-  spanX: number;
-  spanZ: number;
 }) {
   const order = useMemo(() => slots(plan), [plan]);
-  const maps = useFaces();
   const visible = new Set((reveal == null ? order : order.slice(0, reveal)).map((slot) => slot.id));
-  const wallTop = FRAME.lower + (plan.upper ? FRAME.upper : 0);
+  const floorLift = plan.floor === "ply" ? FRAME.depth : 0;
+  const wallTop = floorLift + FRAME.lower + (plan.upper ? FRAME.upper : 0);
   const closed = plan.walls.length >= 4 && (plan.walls[1]?.length ?? 0) > 0;
   const front = plan.walls[0]?.length ?? 1;
   const sideCount = Math.max(plan.walls[1]?.length ?? 0, 1);
+  const spanX = spanInches(front);
+  const spanZ = closed ? spanInches(sideCount) : FRAME.depth;
+  const roofOn = plan.roof && order.some((slot) => slot.role === "roof" && visible.has(slot.id));
 
   return (
     <group>
@@ -113,20 +94,19 @@ function House({
           <meshStandardMaterial color="#d4cfc6" roughness={0.92} />
         </mesh>
       ) : (
-        <FloorGrid front={front} sides={sideCount} spanX={spanX} spanZ={spanZ} visible={visible} ply={maps.FL} edge={maps.EDGE} />
+        <FloorGrid front={front} sides={sideCount} spanX={spanX} spanZ={Math.max(spanZ, FRAME.width)} visible={visible} />
       )}
       {plan.walls.map((row, side) =>
         row.map((kind, bay) =>
           visible.has(`lo-${side}-${bay}`) ? (
             <Cassette
               key={`lo-${side}-${bay}`}
-              width={FRAME.width - 0.2}
+              width={FRAME.width - 0.15}
               height={FRAME.lower}
               depth={FRAME.depth}
               face={(["SO", "GL", "DR", "SV"] as const)[kind] ?? "SO"}
-              maps={maps}
-              position={seat(side, bay, row.length, spanX, spanZ, FRAME.width, FRAME.depth, plan.walls.length, FRAME.lower / 2)}
-              selected={selected?.side === side && selected.bay === bay}
+              position={seat(side, bay, row.length, spanX, Math.max(spanZ, FRAME.width), FRAME.width, FRAME.depth, plan.walls.length, floorLift + FRAME.lower / 2)}
+              selected={selected?.side === side && selected?.bay === bay}
               onClick={() => onPick?.(side, bay)}
             />
           ) : null,
@@ -138,12 +118,11 @@ function House({
               visible.has(`up-${side}-${bay}`) ? (
                 <Cassette
                   key={`up-${side}-${bay}`}
-                  width={FRAME.width - 0.2}
+                  width={FRAME.width - 0.15}
                   height={FRAME.upper}
                   depth={FRAME.depth}
                   face="UP"
-                  maps={maps}
-                  position={seat(side, bay, row.length, spanX, spanZ, FRAME.width, FRAME.depth, plan.walls.length, FRAME.lower + FRAME.upper / 2)}
+                  position={seat(side, bay, row.length, spanX, Math.max(spanZ, FRAME.width), FRAME.width, FRAME.depth, plan.walls.length, floorLift + FRAME.lower + FRAME.upper / 2)}
                 />
               ) : null,
             ),
@@ -156,22 +135,20 @@ function House({
                 key={corner}
                 position={[
                   (corner === 1 || corner === 2 ? 1 : -1) * (spanX / 2 + 3),
-                  wallTop / 2,
+                  floorLift + (wallTop - floorLift) / 2,
                   (corner === 0 || corner === 1 ? 1 : -1) * (spanZ / 2 + 3),
                 ]}
                 castShadow
               >
-                <boxGeometry args={[6, wallTop, 6]} />
-                <meshStandardMaterial color={plan.corner === "angle" ? STEEL : POST} roughness={0.6} metalness={plan.corner === "angle" ? 0.45 : 0} />
+                <boxGeometry args={[3, wallTop - floorLift, 3]} />
+                <meshStandardMaterial color={POST} roughness={0.6} />
               </mesh>
             ) : null,
           )
         : null}
-      {order.some((slot) => slot.role === "roof" && visible.has(slot.id)) ? (
-        <Roof spanX={spanX} spanZ={spanZ} wallTop={wallTop} zinc={maps.RF} />
-      ) : null}
-      {closed ? <Person x={0} /> : null}
-      {showFigure && front === 1 && !closed ? <Person x={FRAME.width / 2 + 18} /> : null}
+      {roofOn ? <RoofDeck spanX={spanX} spanZ={Math.max(spanZ, FRAME.width)} front={front} sides={closed ? sideCount : 1} wallTop={wallTop} visible={visible} /> : null}
+      {closed ? <Person x={0} y={floorLift} /> : null}
+      {showFigure && front === 1 && !closed ? <Person x={FRAME.width / 2 + 18} y={floorLift} /> : null}
     </group>
   );
 }
@@ -185,37 +162,13 @@ function seat(side: number, bay: number, count: number, spanX: number, spanZ: nu
   return { x: along, y, z: spanZ / 2 + depth / 2, rot: 0 };
 }
 
-type FaceMap = Record<"SO" | "GL" | "DR" | "SV" | "UP" | "FL" | "RF" | "EDGE", THREE.Texture>;
-
-function useFaces(): FaceMap {
-  const maps = useTexture({
-    SO: "/photos/product/face-so.jpg",
-    GL: "/photos/product/face-gl.jpg",
-    DR: "/photos/product/face-dr.jpg",
-    SV: "/photos/product/face-so.jpg",
-    UP: "/photos/product/face-up.jpg",
-    FL: "/photos/product/face-fl.jpg",
-    RF: "/photos/product/face-rf.jpg",
-    EDGE: "/photos/product/face-edge.jpg",
-  });
-  Object.values(maps).forEach((tex) => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
-  });
-  maps.EDGE.wrapS = maps.EDGE.wrapT = THREE.RepeatWrapping;
-  maps.FL.wrapS = maps.FL.wrapT = THREE.RepeatWrapping;
-  maps.RF.wrapS = maps.RF.wrapT = THREE.RepeatWrapping;
-  return maps;
-}
-
 function Cassette({
-  width, height, depth, face, maps, position, selected, onClick,
+  width, height, depth, face, position, selected, onClick,
 }: {
   width: number;
   height: number;
   depth: number;
   face: "SO" | "GL" | "DR" | "SV" | "UP";
-  maps: FaceMap;
   position: { x: number; y: number; z: number; rot: number };
   selected?: boolean;
   onClick?: () => void;
@@ -229,16 +182,22 @@ function Cassette({
         onClick?.();
       }}
     >
-      <mesh castShadow>
-        <boxGeometry args={[width, height, depth]} />
-        <meshStandardMaterial attach="material-0" map={maps.EDGE} roughness={0.62} />
-        <meshStandardMaterial attach="material-1" map={maps.EDGE} roughness={0.62} />
-        <meshStandardMaterial attach="material-2" map={maps.EDGE} roughness={0.62} />
-        <meshStandardMaterial attach="material-3" map={maps.EDGE} roughness={0.62} />
-        <meshStandardMaterial attach="material-4" map={maps[face]} roughness={0.5} />
-        <meshStandardMaterial attach="material-5" map={maps.EDGE} roughness={0.75} />
-      </mesh>
-      <Bolts width={width} height={height} />
+      <Frame width={width} height={height} depth={depth} thickness={STILE} />
+      {face === "GL" ? <GlassPane /> : null}
+      {face !== "GL" && face !== "DR" ? (
+        <mesh position={[0, 0, depth / 2 - 0.15]} castShadow>
+          <boxGeometry args={[width - STILE * 2, height - STILE * 2, 0.28]} />
+          <meshStandardMaterial color={PLY} roughness={0.72} />
+        </mesh>
+      ) : null}
+      {face === "DR" ? <DoorLeaf /> : null}
+      {face === "SV" ? (
+        <mesh position={[0, height * 0.12, depth / 2 + 0.02]}>
+          <boxGeometry args={[width * 0.46, height * 0.18, 0.08]} />
+          <meshStandardMaterial color="#8ea394" roughness={0.8} />
+        </mesh>
+      ) : null}
+      <EdgeBolts width={width} height={height} depth={depth} />
       {selected ? (
         <mesh position={[0, height / 2 + 4, 0]}>
           <sphereGeometry args={[1.6, 12, 12]} />
@@ -270,15 +229,15 @@ function Bar({ args, position }: { args: [number, number, number]; position: [nu
   );
 }
 
-function Bolts({ width, height }: { width: number; height: number }) {
-  const spots = [-0.22, 0.22];
+function EdgeBolts({ width, height }: { width: number; height: number; depth: number }) {
+  const spots = [-0.32, 0.32];
   return (
     <group>
       {[-1, 1].map((side) =>
         spots.map((spot) => (
-          <mesh key={`${side}-${spot}`} position={[side * (width / 2 + 0.15), spot * height, 0]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.38, 0.38, 0.45, 10]} />
-            <meshStandardMaterial color="#d5d8dc" metalness={0.8} roughness={0.25} />
+          <mesh key={`${side}-${spot}`} position={[side * (width / 2 - STILE / 2), spot * height, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.28, 0.28, STILE * 0.9, 8]} />
+            <meshStandardMaterial color="#f4f7f8" metalness={0.85} roughness={0.2} />
           </mesh>
         )),
       )}
@@ -286,39 +245,28 @@ function Bolts({ width, height }: { width: number; height: number }) {
   );
 }
 
-function Louvres({ width, height, depth }: { width: number; height: number; depth: number }) {
+function GlassPane() {
   return (
-    <group>
-      {Array.from({ length: 5 }, (_, index) => (
-        <mesh key={index} position={[0, (index - 2) * (height / 6), depth / 2 - 0.4]}>
-          <boxGeometry args={[width - 1, 1.2, 0.25]} />
-          <meshStandardMaterial color="#d5e4ea" transparent opacity={0.55} roughness={0.05} metalness={0.1} />
-        </mesh>
-      ))}
-    </group>
+    <mesh position={[0, 0, FRAME.depth / 2 - 0.2]}>
+      <boxGeometry args={[36, 36, 0.12]} />
+      <meshStandardMaterial color="#d5e4ea" transparent opacity={0.45} roughness={0.05} metalness={0.15} />
+    </mesh>
   );
 }
 
-function DoorLeaf({ width, height, depth }: { width: number; height: number; depth: number }) {
+function DoorLeaf() {
   return (
-    <group>
-      <mesh position={[0, 0, depth / 2 - 0.7]} castShadow>
-        <boxGeometry args={[width - 1.2, height - 1.2, 1.1]} />
-        <meshStandardMaterial color="#e7d3b0" roughness={0.7} />
-      </mesh>
-      {[0.28, -0.12].map((spot) => (
-        <mesh key={spot} position={[width / 2 - 0.2, spot * height, depth / 2 - 0.15]}>
-          <boxGeometry args={[0.35, 3.2, 0.5]} />
-          <meshStandardMaterial color="#4a4e52" metalness={0.7} roughness={0.3} />
-        </mesh>
-      ))}
-    </group>
+    <mesh position={[0, -9, FRAME.depth / 2 - 0.55]} castShadow>
+      <boxGeometry args={[36, 80, 1]} />
+      <meshStandardMaterial color="#c4a574" roughness={0.7} />
+    </mesh>
   );
 }
 
-function FloorGrid({ front, sides, spanX, spanZ, visible, ply, edge }: { front: number; sides: number; spanX: number; spanZ: number; visible: Set<string>; ply: THREE.Texture; edge: THREE.Texture }) {
+function FloorGrid({ front, sides, spanX, spanZ, visible }: { front: number; sides: number; spanX: number; spanZ: number; visible: Set<string> }) {
   const cellW = spanX / front;
   const cellD = spanZ / sides;
+  const thick = FRAME.depth;
   const cells = [];
   let bay = 0;
   for (let z = 0; z < sides; z += 1) {
@@ -326,14 +274,14 @@ function FloorGrid({ front, sides, spanX, spanZ, visible, ply, edge }: { front: 
       const id = `fl-${bay}`;
       if (visible.has(id)) {
         cells.push(
-          <mesh key={id} position={[-spanX / 2 + cellW * (x + 0.5), 0.45, spanZ / 2 - cellD * (z + 0.5)]} receiveShadow>
-            <boxGeometry args={[cellW - 0.35, 0.9, cellD - 0.35]} />
-            <meshStandardMaterial attach="material-0" map={edge} roughness={0.7} />
-            <meshStandardMaterial attach="material-1" map={edge} roughness={0.7} />
-            <meshStandardMaterial attach="material-2" map={ply} roughness={0.55} />
-            <meshStandardMaterial attach="material-3" map={edge} roughness={0.7} />
-            <meshStandardMaterial attach="material-4" map={edge} roughness={0.7} />
-            <meshStandardMaterial attach="material-5" map={edge} roughness={0.7} />
+          <mesh key={id} position={[-spanX / 2 + cellW * (x + 0.5), thick / 2, spanZ / 2 - cellD * (z + 0.5)]} receiveShadow>
+            <boxGeometry args={[cellW, thick, cellD]} />
+            <meshStandardMaterial attach="material-0" color={WOOD} roughness={0.7} />
+            <meshStandardMaterial attach="material-1" color={WOOD} roughness={0.7} />
+            <meshStandardMaterial attach="material-2" color={PLY} roughness={0.55} />
+            <meshStandardMaterial attach="material-3" color={WOOD} roughness={0.7} />
+            <meshStandardMaterial attach="material-4" color={WOOD} roughness={0.7} />
+            <meshStandardMaterial attach="material-5" color={WOOD} roughness={0.7} />
           </mesh>,
         );
       }
@@ -343,67 +291,97 @@ function FloorGrid({ front, sides, spanX, spanZ, visible, ply, edge }: { front: 
   return <group>{cells}</group>;
 }
 
-function Roof({ spanX, spanZ, wallTop, zinc }: { spanX: number; spanZ: number; wallTop: number; zinc: THREE.Texture }) {
-  const rise = spanZ * 0.22;
-  const overhang = 12;
-  const back = -spanZ / 2 - 6;
-  const front = spanZ / 2 + overhang;
-  const half = spanX / 2;
-  const metal = useMemo(() => {
-    const map = zinc.clone();
-    map.wrapS = map.wrapT = THREE.RepeatWrapping;
-    map.repeat.set(Math.max(1, spanX / 70), Math.max(1, spanZ / 48));
-    map.colorSpace = THREE.SRGBColorSpace;
-    return map;
-  }, [zinc, spanX, spanZ]);
-  const deck = useMemo(() => sheet(half + overhang, back, front, rise), [half, back, front, rise]);
-  const cheek = useMemo(() => enclosure(back, front, rise), [back, front, rise]);
+function RoofDeck({ spanX, spanZ, front, sides, wallTop, visible }: { spanX: number; spanZ: number; front: number; sides: number; wallTop: number; visible: Set<string> }) {
+  const cellW = spanX / front;
+  const cellD = spanZ / Math.max(sides, 1);
+  const thick = FRAME.depth;
+  const overhang = 1.6;
+  const pitch = 0.09;
+  const dropOf = (z: number) => (spanZ / 2 - z) * Math.tan(pitch);
+  const frontLift = wallTop + spanZ * Math.tan(pitch) + 6;
+  const cells = [];
+  let bay = 0;
+  for (let z = 0; z < Math.max(sides, 1); z += 1) {
+    for (let x = 0; x < front; x += 1) {
+      const id = `rf-${bay}`;
+      const cx = -spanX / 2 + cellW * (x + 0.5);
+      const cz = spanZ / 2 - cellD * (z + 0.5);
+      if (visible.has(id)) {
+        const timberY = frontLift - dropOf(cz);
+        const zincLift = (thick * 0.72) / 2 + 0.2;
+        cells.push(
+          <group key={id} position={[cx, timberY, cz]} rotation={[-pitch, 0, 0]}>
+            <mesh castShadow>
+              <boxGeometry args={[cellW, thick * 0.72, cellD]} />
+              <meshStandardMaterial color={WOOD} roughness={0.7} />
+            </mesh>
+            <mesh position={[0, zincLift, 0]} castShadow>
+              <boxGeometry args={[cellW + overhang * 2, 0.16, cellD + overhang * 2]} />
+              <meshStandardMaterial color={ZINC} metalness={0.45} roughness={0.35} />
+            </mesh>
+            {[-1, 1].map((dir) => (
+              <mesh key={`lx-${dir}`} position={[dir * (cellW / 2 + overhang * 0.2), zincLift + 0.12, 0]}>
+                <boxGeometry args={[1.05, 0.07, cellD + overhang]} />
+                <meshStandardMaterial color="#4e575d" />
+              </mesh>
+            ))}
+            {[-1, 1].map((dir) => (
+              <mesh key={`lz-${dir}`} position={[0, zincLift + 0.12, dir * (cellD / 2 + overhang * 0.2)]}>
+                <boxGeometry args={[cellW + overhang, 0.07, 1.05]} />
+                <meshStandardMaterial color="#4e575d" />
+              </mesh>
+            ))}
+          </group>,
+        );
+      }
+      bay += 1;
+    }
+  }
+  const backY = frontLift - dropOf(-spanZ / 2);
+  const midY = (frontLift + backY) / 2;
+  const supports = Math.ceil(spanX / 39.3701) + 1;
+  const gutterZ = -(spanZ / 2 + 3.2);
   return (
-    <group position={[0, wallTop + 3, 0]}>
-      <mesh geometry={deck} castShadow>
-        <meshStandardMaterial map={metal} side={THREE.DoubleSide} metalness={0.35} roughness={0.42} />
-      </mesh>
+    <group>
+      {cells}
       {[-1, 1].map((dir) => (
-        <mesh key={dir} geometry={cheek} position={[dir * half, 0, 0]} castShadow>
-          <meshStandardMaterial map={metal} side={THREE.DoubleSide} metalness={0.2} roughness={0.5} />
+        <mesh key={`side-${dir}`} position={[dir * (spanX / 2 + 1.2), midY, 0]} rotation={[-pitch, 0, 0]} castShadow>
+          <boxGeometry args={[0.7, 8, spanZ + 8]} />
+          <meshStandardMaterial color={ZINC} metalness={0.25} roughness={0.5} />
         </mesh>
       ))}
+      <mesh position={[0, backY + 1.2, gutterZ]} castShadow>
+        <boxGeometry args={[spanX + 6, 3.2, 3.4]} />
+        <meshStandardMaterial color="#f4f1ea" roughness={0.45} />
+      </mesh>
+      {Array.from({ length: supports }, (_, index) => {
+        const x = -spanX / 2 + (spanX * index) / Math.max(supports - 1, 1);
+        return (
+          <mesh key={`br-${index}`} position={[x, backY - 1.4, gutterZ]} castShadow>
+            <boxGeometry args={[0.7, 2.2, 3.2]} />
+            <meshStandardMaterial color="#f4f1ea" roughness={0.5} />
+          </mesh>
+        );
+      })}
+      <mesh position={[spanX / 2 - 10, backY / 2, gutterZ]} castShadow>
+        <boxGeometry args={[3, backY, 3]} />
+        <meshStandardMaterial color="#f4f1ea" roughness={0.45} />
+      </mesh>
+      <mesh position={[spanX / 2 - 10, backY - 1.2, gutterZ + 1.6]} rotation={[0.4, 0, 0]} castShadow>
+        <boxGeometry args={[3.2, 3.2, 4]} />
+        <meshStandardMaterial color="#f4f1ea" roughness={0.45} />
+      </mesh>
+      <mesh position={[spanX / 2 - 10, 1.6, gutterZ - 2.4]} rotation={[0.9, 0, 0]} castShadow>
+        <boxGeometry args={[3.2, 3.2, 5]} />
+        <meshStandardMaterial color="#f4f1ea" roughness={0.45} />
+      </mesh>
     </group>
   );
 }
 
-function sheet(half: number, back: number, front: number, rise: number) {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute(
-    "position",
-    new THREE.BufferAttribute(new Float32Array([
-      -half, 0, back, half, 0, back, half, rise, front,
-      -half, 0, back, half, rise, front, -half, rise, front,
-    ]), 3),
-  );
-  geometry.setAttribute(
-    "uv",
-    new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]), 2),
-  );
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-function enclosure(back: number, front: number, rise: number) {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute(
-    "position",
-    new THREE.BufferAttribute(new Float32Array([
-      0, 0, back, 0, rise, front, 0, 0, front,
-    ]), 3),
-  );
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-function Person({ x }: { x: number }) {
+function Person({ x, y }: { x: number; y: number }) {
   return (
-    <group position={[x, 0, 0]}>
+    <group position={[x, y, 0]}>
       <mesh position={[0, 64, 0]}>
         <sphereGeometry args={[5, 18, 18]} />
         <meshStandardMaterial color="#8d5a3c" />
