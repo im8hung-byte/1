@@ -1,5 +1,6 @@
 import { PIECE_RATES } from "@/lib/catalog";
 import { readPlant, sellOf } from "@/lib/plant";
+import { EAVE_BEND, EAVE_CLIP, EAVE_CONNECTOR, EAVE_END, EAVE_GUTTER, EAVE_JOINT, EAVE_OUTLET, EAVE_PIPE, EAVE_SHOE, EAVE_SUPPORT, dropSet, eaveInches, eaveSet } from "@/lib/supplies";
 
 export const FRAME = { width: 50, lower: 98, upper: 26, depth: 3.5, joint: 0.125, ends: 8 };
 
@@ -53,14 +54,14 @@ export const CORNERS: readonly {
 }[] = [
   {
     id: "post",
-    name: "Wood post",
-    sku: "6×6 pressure treated, or 5×5 if that is the stick in the yard",
-    seller: "No published price",
-    price: 0,
-    unit: "one post, one corner",
-    weight: "heavier than a 4×4",
-    note: "Graham’s and Greenwood publish a 4×4. They do not publish a 6×6 or a 5×5. The 4×4 is not the corner. The post stays out of the figure until a yard prices the 6×6, or the 5×5 if that is what they have.",
-    swot: "A 6×6 holds the wind better than a 4×4 and it is still timber you can carry. A 5×5 is the same corner if the 6×6 is not in the yard. Neither has a price on the page, so it is not added.",
+    name: "Square tube",
+    sku: "3 in × 3 in hollow section, 10 gauge, 20 ft",
+    seller: "Greenwood Plaza SEC-HOL-3X3-10G",
+    price: 16495,
+    unit: "one 20 ft length, one corner",
+    weight: "10 gauge wall",
+    note: "Greenwood Plaza lists Hollow Section 3 in × 3 in, 10 gauge, at J$16,495 for a 20 ft length. The page does not print whether GCT is inside that figure, so tax is not added again. A corner of lower plus upper is 124 inches. Two corners are 248 inches. A 20 ft stick is 240 inches, so it does not make two corners. One stick is one corner. The offcut is not a second corner. The 3 inch tube sits inside the 3.5 inch edge. K-Ban 2.5 in × 2.5 in remains J$12,852 and is not the corner, because that page still prints no length.",
+    swot: "A printed Jamaican price and a printed length, on a square tube that fits the cassette edge. One 20 ft length is one corner. It is not a 4×4, a 5×5, or a 6×6.",
   },
   {
     id: "angle",
@@ -74,6 +75,91 @@ export const CORNERS: readonly {
     swot: "The light stiff corner. One bar does two corners, so a house takes two bars. It holds the wind better than the post and it still carries. It has to be cut, and bare steel needs a coat.",
   },
 ];
+
+export function upperOn(plan: Pick<Plan, "upper" | "upperLimit" | "walls">, side: number, bay: number) {
+  if (!plan.upper) return false;
+  const before = plan.walls.slice(0, side).reduce((sum, row) => sum + row.length, 0);
+  const limit = plan.upperLimit ?? plan.walls.flat().length;
+  return before + bay < limit;
+}
+
+/** The house the catalogue prices. A cassette is 50 inches, so a written foot span only holds the bays that fit. */
+export function pricedHouse(id: string, floor: "slab" | "ply" = "slab"): Plan {
+  const ground = floor === "ply" ? "ply" : "slab";
+  if (id === "base") {
+    return {
+      model: 1,
+      title: "Base",
+      walls: [
+        [2, 1, 1, 0, 2, 1, 1, 0, 1],
+        [3, 0, 1, 0, 3, 0, 1],
+        [0, 1, 0, 2, 0, 1, 0, 2, 0],
+        [0, 3, 0, 1, 0, 3, 0],
+      ],
+      upper: true,
+      upperLimit: 6,
+      roof: true,
+      floor: ground,
+      corner: "post",
+      runs: [40, 30, 40, 30],
+      size: "40 × 40 ft · nine by seven bays",
+    };
+  }
+  if (id === "front") {
+    return {
+      model: 4,
+      title: "Front",
+      walls: [[1, 0, 2, 0, 1]],
+      upper: true,
+      upperLimit: 5,
+      roof: true,
+      floor: ground,
+      corner: "post",
+      runs: [22],
+      size: "22 ft run · five bays",
+    };
+  }
+  if (id === "hall") {
+    return {
+      model: 0,
+      title: "Hall",
+      walls: [Array(7).fill(1), [2, 0, 0, 0], [0, 0, 3, 0, 0, 0, 0], [0, 0, 0, 0]],
+      upper: true,
+      upperLimit: 7,
+      roof: true,
+      floor: ground,
+      corner: "post",
+      runs: [0, 0, 0, 0],
+      size: "Seven by four bays",
+    };
+  }
+  if (id === "mill") {
+    return {
+      model: 0,
+      title: "Mill",
+      walls: [[2, 0, 1, 0, 0, 1, 0, 0, 1], [0, 0, 0, 0], [0, 0, 3, 0, 0, 3, 0, 0, 0], [0, 3, 0, 0]],
+      upper: true,
+      upperLimit: 9,
+      roof: true,
+      floor: ground,
+      corner: "post",
+      runs: [0, 0, 0, 0],
+      size: "Nine by four bays",
+    };
+  }
+  return {
+    model: 0,
+    title: "Mini",
+    walls: [[1, 2, 1, 0], [1, 0, 0], [0, 1, 0, 0], [0, 0, 0]],
+    upper: false,
+    upperLimit: 0,
+    roof: true,
+    floor: ground,
+    corner: "post",
+    runs: [20, 15, 20, 15],
+    size: "20 × 20 ft · four by three bays",
+  };
+}
 
 export function cornerCount(plan: Pick<Plan, "walls">) {
   return plan.walls.length >= 4 ? 4 : 0;
@@ -101,6 +187,8 @@ export type Plan = {
   title: string;
   walls: number[][];
   upper: boolean;
+  /** How many short bays to draw. When omitted, every bay has one. */
+  upperLimit?: number;
   roof: boolean;
   floor: "slab" | "ply";
   corner: CornerKind;
@@ -146,6 +234,12 @@ export function layoutOf(index: number): Plan {
   return { model: index, title, walls, upper: true, roof: true, floor: "slab", corner: "post", runs, size };
 }
 
+export function lowEdgeBays(walls: number[][]) {
+  const back = walls[2]?.length ?? 0;
+  if (walls.length >= 3 && back > 0) return back;
+  return walls[0]?.length ?? 0;
+}
+
 export function coverCount(plan: Pick<Plan, "walls">) {
   const front = plan.walls[0]?.length ?? 0;
   const side = plan.walls[1]?.length ?? 0;
@@ -153,11 +247,17 @@ export function coverCount(plan: Pick<Plan, "walls">) {
   return front;
 }
 
-export function costOf(plan: Pick<Plan, "walls" | "upper" | "roof" | "floor" | "corner">) {
+export function costOf(plan: Pick<Plan, "walls" | "upper" | "upperLimit" | "roof" | "floor" | "corner">) {
   const lower = plan.walls.flat();
-  const counts = CASSETTES.map((_, index) =>
-    index === 4 ? (plan.upper ? lower.length : 0) : lower.filter((value) => value === index).length,
-  );
+  let uppers = 0;
+  if (plan.upper) {
+    plan.walls.forEach((row, side) => {
+      row.forEach((_, bay) => {
+        if (upperOn(plan, side, bay)) uppers += 1;
+      });
+    });
+  }
+  const counts = CASSETTES.map((_, index) => (index === 4 ? uppers : lower.filter((value) => value === index).length));
   const amounts = counts.map((count, index) => count * sellOf(CASSETTES[index].code as "SO" | "GL" | "DR" | "SV" | "UP"));
   const subtotal = amounts.reduce((sum, amount) => sum + amount, 0);
   const adjustment = 0;
@@ -167,6 +267,29 @@ export function costOf(plan: Pick<Plan, "walls" | "upper" | "roof" | "floor" | "
   const floorAmount = floorCount * sellOf("FL");
   const roofAmount = roofCount * sellOf("RF");
   const corner = cornerBill(plan.corner, cornerCount(plan));
+  const bays = lowEdgeBays(plan.walls);
+  const eave = plan.roof ? eaveSet(bays) : null;
+  const gutterPieces = eave?.sticks ?? 0;
+  const gutterAmount = eave ? Math.round(gutterPieces * EAVE_GUTTER.price * 100) / 100 : 0;
+  const jointPieces = eave?.joints ?? 0;
+  const jointAmount = Math.round(jointPieces * EAVE_JOINT.price * 100) / 100;
+  const endPieces = eave?.ends ?? 0;
+  const endAmount = Math.round(endPieces * EAVE_END.price * 100) / 100;
+  const outletPieces = eave?.outlets ?? 0;
+  const outletAmount = Math.round(outletPieces * EAVE_OUTLET.price * 100) / 100;
+  const supportPieces = eave?.supports ?? 0;
+  const supportAmount = Math.round(supportPieces * EAVE_SUPPORT.price * 100) / 100;
+  const drop = plan.roof ? dropSet(plan.upper) : null;
+  const pipePieces = drop?.pipes ?? 0;
+  const pipeAmount = drop ? Math.round(pipePieces * EAVE_PIPE.price * 100) / 100 : 0;
+  const connectorPieces = drop?.connectors ?? 0;
+  const connectorAmount = Math.round(connectorPieces * EAVE_CONNECTOR.price * 100) / 100;
+  const clipPieces = drop?.clips ?? 0;
+  const clipAmount = Math.round(clipPieces * EAVE_CLIP.price * 100) / 100;
+  const bendPieces = drop?.bends ?? 0;
+  const bendAmount = Math.round(bendPieces * EAVE_BEND.price * 100) / 100;
+  const shoePieces = drop?.shoes ?? 0;
+  const shoeAmount = Math.round(shoePieces * EAVE_SHOE.price * 100) / 100;
   return {
     counts,
     amounts,
@@ -179,7 +302,28 @@ export function costOf(plan: Pick<Plan, "walls" | "upper" | "roof" | "floor" | "
     cornerPieces: corner.pieces,
     cornerAmount: corner.amount,
     cornerName: corner.spec.name,
-    total: subtotal + adjustment + floorAmount + roofAmount + corner.amount,
+    gutterPieces,
+    gutterInches: plan.roof ? eaveInches(bays) : 0,
+    gutterAmount,
+    jointPieces,
+    jointAmount,
+    endPieces,
+    endAmount,
+    outletPieces,
+    outletAmount,
+    supportPieces,
+    supportAmount,
+    pipePieces,
+    pipeAmount,
+    connectorPieces,
+    connectorAmount,
+    clipPieces,
+    clipAmount,
+    bendPieces,
+    bendAmount,
+    shoePieces,
+    shoeAmount,
+    total: subtotal + adjustment + floorAmount + roofAmount + corner.amount + gutterAmount + jointAmount + endAmount + outletAmount + supportAmount + pipeAmount + connectorAmount + clipAmount + bendAmount + shoeAmount,
     cassettes: counts.reduce((sum, count) => sum + count, 0) + floorCount + roofCount,
   };
 }
@@ -251,7 +395,7 @@ export function serials(plan: Plan) {
         bay: bay + 1,
         row: "Lower",
       });
-      if (plan.upper) {
+      if (upperOn(plan, side, bay)) {
         rows.push({
           id: `NK-${letter}${String(bay + 1).padStart(2, "0")}U`,
           code: "UP",

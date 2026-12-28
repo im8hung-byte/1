@@ -35,6 +35,16 @@ export const createFounderAccount = createServerFn({ method: "POST" })
     return packed(await createFounderRecord(data.name, data.email, data.password));
   });
 
+export const openCustomerAccount = createServerFn({ method: "POST" })
+  .validator((input: unknown) => {
+    const body = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
+    return { name: text(body.name), email: text(body.email), password: text(body.password) };
+  })
+  .handler(async ({ data }) => {
+    const { openCustomerRecord } = await import("./book.server");
+    return packed(await openCustomerRecord(data.name, data.email, data.password));
+  });
+
 export const signInAccount = createServerFn({ method: "POST" })
   .validator((input: unknown) => {
     const body = input && typeof input === "object" ? (input as Record<string, unknown>) : {};

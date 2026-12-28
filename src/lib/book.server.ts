@@ -1,6 +1,7 @@
 import { pbkdf2, randomBytes, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { DEFAULT_SWITCHES, isLegacySwitches } from "@/lib/rules";
+import { scaleOrBase } from "@/lib/scale";
 import { getSql } from "@/lib/db";
 
 const pbkdf2Async = promisify(pbkdf2);
@@ -23,6 +24,7 @@ export type ShopBook = {
   day: number;
   hands: number;
   taxPercent: number;
+  priceScale: number;
   users: UserRow[];
   invoices: unknown[];
   notice: string;
@@ -64,6 +66,7 @@ const seed = (): ShopBook => ({
   day: 1,
   hands: 2,
   taxPercent: 15,
+  priceScale: 100,
   users: [],
   invoices: [],
   notice: "",
@@ -77,7 +80,9 @@ function asBook(value: unknown): ShopBook {
   const legacy = isLegacySwitches(recorded);
   const switches = untouched || legacy ? { ...DEFAULT_SWITCHES } : { ...DEFAULT_SWITCHES, ...recorded };
   const taxPercent = legacy && (body.taxPercent ?? 0) === 0 ? 15 : (body.taxPercent ?? 15);
-  return { ...seed(), ...body, users: Array.isArray(body.users) ? body.users : [], switches, taxPercent };
+  const priceScale = scaleOrBase(body.priceScale);
+  const { rewards: _removed, ...kept } = body as ShopBook & { rewards?: unknown };
+  return { ...seed(), ...kept, users: Array.isArray(body.users) ? body.users : [], switches, taxPercent, priceScale };
 }
 
 function publicBook(book: ShopBook) {
@@ -142,6 +147,20 @@ export async function createFounderRecord(name: string, email: string, password:
   const hashed = await hashPassword(password);
   const user: UserRow = { id: `U-${Date.now().toString(36)}`, email: cleanEmail, name: name.trim(), role: "founder", ...hashed };
   const book = { ...row.book, users: [...row.book.users, user], events: [{ at: new Date().toISOString(), text: "Founder account opened." }, ...row.book.events].slice(0, 80) };
+  const version = await write(row.version, book);
+  const token = await openSession(user.id);
+  return { version, token, user: { id: user.id, email: user.email, name: user.name, role: user.role }, book: publicBook(book) };
+}
+
+export async function openCustomerRecord(name: string, email: string, password: string) {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!name.trim() || !cleanEmail.includes("@") || password.length < 8 || password.length > 256) return { error: "Name, email, and a password of 8 characters." };
+  const row = await read();
+  if (!row.book.users.some((item) => item.role === "founder")) return { error: "The founder opens the book first." };
+  if (row.book.users.some((item) => item.email === cleanEmail)) return { error: "That email is already on the book." };
+  const hashed = await hashPassword(password);
+  const user: UserRow = { id: `U-${Date.now().toString(36)}`, email: cleanEmail, name: name.trim(), role: "customer", ...hashed };
+  const book = { ...row.book, users: [...row.book.users, user], events: [{ at: new Date().toISOString(), text: `Customer ${cleanEmail} opened a seat.` }, ...row.book.events].slice(0, 80) };
   const version = await write(row.version, book);
   const token = await openSession(user.id);
   return { version, token, user: { id: user.id, email: user.email, name: user.name, role: user.role }, book: publicBook(book) };
@@ -224,6 +243,9 @@ function merge(current: ShopBook, incoming: ShopBook, actor: UserRow): ShopBook 
     payments: incoming.payments ?? current.payments ?? [],
     hands: actor.role === "founder" ? (incoming.hands ?? current.hands) : current.hands,
     taxPercent: actor.role === "founder" ? (incoming.taxPercent ?? current.taxPercent) : current.taxPercent,
+    priceScale: actor.role === "founder" || (actor.role === "staff" && Boolean(current.switches?.deputy))
+      ? scaleOrBase(incoming.priceScale ?? current.priceScale)
+      : scaleOrBase(current.priceScale),
     notice: incoming.notice ?? "",
     planInput: actor.role === "founder" ? (incoming.planInput ?? current.planInput ?? {}) : (current.planInput ?? {}),
     users: current.users,

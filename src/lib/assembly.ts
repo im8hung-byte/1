@@ -1,4 +1,4 @@
-import { FRAME, coverCount, type Plan } from "@/lib/neueklasse";
+import { FRAME, coverCount, upperOn, type Plan } from "@/lib/neueklasse";
 
 const LOWER = ["SO", "GL", "DR", "SV"] as const;
 
@@ -19,11 +19,11 @@ export function slots(plan: Plan): Slot[] {
   plan.walls.forEach((row, side) => {
     row.forEach((_, bay) => out.push({ id: `lo-${side}-${bay}`, role: "lower", side, bay }));
   });
-  if (plan.upper) {
-    plan.walls.forEach((row, side) => {
-      row.forEach((_, bay) => out.push({ id: `up-${side}-${bay}`, role: "upper", side, bay }));
+  plan.walls.forEach((row, side) => {
+    row.forEach((_, bay) => {
+      if (upperOn(plan, side, bay)) out.push({ id: `up-${side}-${bay}`, role: "upper", side, bay });
     });
-  }
+  });
   if (plan.walls.length >= 4 && (plan.walls[1]?.length ?? 0) > 0) {
     for (let bay = 0; bay < 4; bay += 1) out.push({ id: `post-${bay}`, role: "post", side: -2, bay });
   }
@@ -62,10 +62,10 @@ export function takeoff(plan: Plan, reveal?: number) {
       const code = lowerCode(plan, slot.side, slot.bay);
       frameIn += 2 * (FRAME.width + FRAME.lower);
       bolts += 4;
-      if (code === "GL") blades += 5;
+      if (code === "GL") blades += 1;
       else {
         ply += 1;
-        if (code === "DR") hinges += 2;
+        if (code === "DR") hinges += 3;
       }
     }
   }

@@ -1,8 +1,10 @@
 import { bookVersion, isApplyingBook, setApplyingBook, setBookVersion } from "@/lib/book-channel";
 import { pullBook, pushBook } from "@/lib/book";
 import { useDesk } from "@/lib/desk";
+import { readPlant, savePlant } from "@/lib/plant";
+import { scaleOrBase } from "@/lib/scale";
 
-const fields = ["quotes", "stock", "switches", "records", "payments", "ledger", "events", "tickets", "buys", "cash", "day", "hands", "taxPercent", "users", "invoices", "notice", "planInput"] as const;
+const fields = ["quotes", "stock", "switches", "records", "payments", "ledger", "events", "tickets", "buys", "cash", "day", "hands", "taxPercent", "priceScale", "users", "invoices", "notice", "planInput"] as const;
 
 function snapshot() {
   const state = useDesk.getState() as unknown as Record<string, unknown>;
@@ -26,6 +28,9 @@ export function applySharedBook(version: number, book: Record<string, unknown>, 
     sessionId: session?.id ?? current.sessionId,
     sessionToken: session?.token ?? current.sessionToken,
   });
+  const scale = scaleOrBase(book.priceScale);
+  const plant = readPlant();
+  if (plant.scale !== scale) savePlant({ ...plant, scale });
   setApplyingBook(false);
 }
 

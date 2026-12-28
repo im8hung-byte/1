@@ -1,4 +1,7 @@
 import { dayOf, readPlant, sellOf } from "@/lib/plant";
+import { BENCH_MINUTES, labourOf } from "@/lib/labour";
+import { EAVE_BEND, EAVE_CLIP, EAVE_CONNECTOR, EAVE_END, EAVE_GUTTER, EAVE_JOINT, EAVE_OUTLET, EAVE_PIPE, EAVE_SHOE, EAVE_SUPPORT, dropSet, eaveSet } from "@/lib/supplies";
+import { DOOR_COST, GLAZED_COST, SOLID_COST, UPPER_COST } from "@/lib/works";
 
 export type PanelCode = "SO" | "GL" | "DR" | "SV" | "UP" | "FL" | "RF";
 
@@ -14,13 +17,13 @@ export const PANEL_NAMES: Record<PanelCode, string> = {
 
 /** Direct cost from the planning register, in Jamaican dollars. Floor matches a solid cassette. The roof is the closed frame, joint, and one zinc sheet. */
 export const DIRECT: Record<PanelCode, { material: number; labour: number }> = {
-  SO: { material: 17731.02, labour: 5900 },
-  GL: { material: 41800, labour: 9100 },
-  DR: { material: 48500, labour: 11800 },
-  SV: { material: 25000, labour: 7600 },
-  UP: { material: 9800, labour: 3700 },
-  FL: { material: 17731.02, labour: 5900 },
-  RF: { material: 9146.96, labour: 5900 },
+  SO: { material: SOLID_COST, labour: labourOf("SO") },
+  GL: { material: GLAZED_COST, labour: labourOf("GL") },
+  DR: { material: DOOR_COST, labour: labourOf("DR") },
+  SV: { material: SOLID_COST, labour: labourOf("SV") },
+  UP: { material: UPPER_COST, labour: labourOf("UP") },
+  FL: { material: SOLID_COST, labour: labourOf("FL") },
+  RF: { material: 9146.96, labour: labourOf("RF") },
 };
 
 export const MATERIAL_OF: Record<PanelCode, number> = {
@@ -69,13 +72,13 @@ export const PIECE_USES: Record<PanelCode, string> = {
 
 /** Product photographs. Each file carries the cassette mark. */
 export const CASSETTE_PHOTO: Record<PanelCode, string> = {
-  SO: "/photos/product/face-so.jpg",
-  GL: "/photos/product/face-gl.jpg",
-  DR: "/photos/product/face-dr.jpg",
-  SV: "/photos/product/face-so.jpg",
-  UP: "/photos/product/face-up.jpg",
-  FL: "/photos/product/face-fl.jpg",
-  RF: "/photos/product/face-rf.jpg",
+  SO: "/photos/product/solid.jpg",
+  GL: "/photos/product/glass.jpg",
+  DR: "/photos/product/door.jpg",
+  SV: "/photos/product/solid.jpg",
+  UP: "/photos/product/upper.jpg",
+  FL: "/photos/product/floor.jpg",
+  RF: "/photos/product/roof.jpg",
 };
 
 export const CASSETTE_SIZE: Record<PanelCode, string> = {
@@ -88,15 +91,7 @@ export const CASSETTE_SIZE: Record<PanelCode, string> = {
   RF: "50 × 98, zinc, two-groove lap both sides",
 };
 
-export const MAKE_MINUTES: Record<PanelCode, number> = {
-  SO: 162,
-  GL: 240,
-  DR: 276,
-  SV: 204,
-  UP: 90,
-  FL: 162,
-  RF: 162,
-};
+export const MAKE_MINUTES = BENCH_MINUTES;
 
 /** 480 minutes on the clock, 75 percent of them productive. */
 export const PRODUCTIVE_MINUTES = 360;
@@ -130,6 +125,8 @@ export type Layout = {
   image: string;
   span: string;
   cover: number;
+  /** Bays on the back. The front is high. Water leaves along the back. */
+  back: number;
 };
 
 const NONE = { FL: 0, RF: 0 };
@@ -143,57 +140,62 @@ export const LAYOUTS: Layout[] = [
     panels: 14,
     mix: { SO: 9, GL: 4, DR: 1, SV: 0, UP: 0, ...NONE },
     price: 0,
-    image: "/photos/product/house.jpg",
+    image: "/photos/product/solid.jpg",
     span: "20 × 20 ft",
     cover: 12,
+    back: 4,
   },
   {
     id: "base",
     name: "Base",
     kind: "Dwelling",
-    summary: "40 × 40 ft inside the veranda line. The price is the cassettes on this mix.",
-    panels: 42,
-    mix: { SO: 18, GL: 10, DR: 4, SV: 4, UP: 6, ...NONE },
+    summary: "The forty-foot span fits nine bays by seven. Four solids from the earlier list do not fit, so they are not in this price. Six short uppers sit on the front.",
+    panels: 38,
+    mix: { SO: 14, GL: 10, DR: 4, SV: 4, UP: 6, ...NONE },
     price: 0,
-    image: "/photos/product/house.jpg",
-    span: "40 × 40 ft",
+    image: "/photos/product/solid.jpg",
+    span: "Nine by seven bays",
     cover: 63,
+    back: 9,
   },
   {
     id: "front",
     name: "Front",
     kind: "Street elevation",
-    summary: "A 22 ft run in five bays. The price is the cassettes on this mix.",
-    panels: 56,
-    mix: { SO: 16, GL: 22, DR: 4, SV: 6, UP: 8, ...NONE },
+    summary: "A 22 ft run in five bays. The price is those five bays, and a short cassette on each.",
+    panels: 10,
+    mix: { SO: 2, GL: 2, DR: 1, SV: 0, UP: 5, ...NONE },
     price: 0,
-    image: "/photos/product/house.jpg",
+    image: "/photos/product/solid.jpg",
     span: "22 ft · five bays",
     cover: 5,
+    back: 5,
   },
   {
     id: "hall",
     name: "Hall",
     kind: "Gathering",
-    summary: "A tall timber room for a family table, a studio, or a small congregation. Glazed on one long side.",
-    panels: 38,
-    mix: { SO: 12, GL: 14, DR: 3, SV: 3, UP: 6, ...NONE },
+    summary: "The long side is seven bays. The depth is four bays, because the page had a length and no depth. One long side is glass.",
+    panels: 29,
+    mix: { SO: 13, GL: 7, DR: 1, SV: 1, UP: 7, ...NONE },
     price: 0,
-    image: "/photos/product/house.jpg",
-    span: "9.6 m hall",
-    cover: 7,
+    image: "/photos/product/solid.jpg",
+    span: "Seven by four bays",
+    cover: 28,
+    back: 7,
   },
   {
     id: "mill",
     name: "Mill",
     kind: "Works",
-    summary: "A working room for making Neueklasse cassettes: racks, a bench, and a door wide enough for a wall.",
-    panels: 64,
-    mix: { SO: 28, GL: 12, DR: 6, SV: 10, UP: 8, ...NONE },
+    summary: "The long side is nine bays. The depth is four bays, because the page had a length and no depth. One door is a full cassette wide.",
+    panels: 35,
+    mix: { SO: 19, GL: 3, DR: 1, SV: 3, UP: 9, ...NONE },
     price: 0,
-    image: "/photos/product/house.jpg",
-    span: "12 m shop",
-    cover: 9,
+    image: "/photos/product/solid.jpg",
+    span: "Nine by four bays",
+    cover: 36,
+    back: 9,
   },
 ];
 
@@ -238,6 +240,28 @@ export type Plan = {
   price: number;
   contribution: number;
   byCode: Record<PanelCode, number>;
+  tubes: number;
+  tubeAmount: number;
+  gutters: number;
+  gutterAmount: number;
+  joints: number;
+  jointAmount: number;
+  ends: number;
+  endAmount: number;
+  outlets: number;
+  outletAmount: number;
+  supports: number;
+  supportAmount: number;
+  pipes: number;
+  pipeAmount: number;
+  connectors: number;
+  connectorAmount: number;
+  clips: number;
+  clipAmount: number;
+  bends: number;
+  bendAmount: number;
+  shoes: number;
+  shoeAmount: number;
 };
 
 const CODES: PanelCode[] = ["SO", "GL", "DR", "SV", "UP", "FL", "RF"];
@@ -267,7 +291,50 @@ function finishPlan(layout: Layout, copies: number, byCode: Record<PanelCode, nu
       left -= qty;
     }
   }
-  return { layout, copies, panels, lines, material, labour, price, contribution: price - material - labour, byCode };
+  return { layout, copies, panels, lines, material, labour, price, contribution: price - material - labour, byCode, tubes: 0, tubeAmount: 0, gutters: 0, gutterAmount: 0, joints: 0, jointAmount: 0, ends: 0, endAmount: 0, outlets: 0, outletAmount: 0, supports: 0, supportAmount: 0, pipes: 0, pipeAmount: 0, connectors: 0, connectorAmount: 0, clips: 0, clipAmount: 0, bends: 0, bendAmount: 0, shoes: 0, shoeAmount: 0 };
+}
+
+function withCorners(plan: Plan): Plan {
+  const closed = plan.layout.id !== "front" && plan.layout.id !== "pieces";
+  const tubes = closed ? 4 * plan.copies : 0;
+  const tubeAmount = tubes * readPlant().postPrice;
+  return { ...plan, tubes, tubeAmount, material: plan.material + tubeAmount, price: plan.price + tubeAmount };
+}
+
+function withGutter(plan: Plan, roof: boolean): Plan {
+  if (!roof) return plan;
+  const set = eaveSet(plan.layout.back);
+  const n = plan.copies;
+  const gutters = set.sticks * n;
+  const joints = set.joints * n;
+  const ends = set.ends * n;
+  const outlets = set.outlets * n;
+  const supports = set.supports * n;
+  const gutterAmount = Math.round(gutters * EAVE_GUTTER.price * 100) / 100;
+  const jointAmount = Math.round(joints * EAVE_JOINT.price * 100) / 100;
+  const endAmount = Math.round(ends * EAVE_END.price * 100) / 100;
+  const outletAmount = Math.round(outlets * EAVE_OUTLET.price * 100) / 100;
+  const supportAmount = Math.round(supports * EAVE_SUPPORT.price * 100) / 100;
+  const added = gutterAmount + jointAmount + endAmount + outletAmount + supportAmount;
+  return { ...plan, gutters, gutterAmount, joints, jointAmount, ends, endAmount, outlets, outletAmount, supports, supportAmount, material: plan.material + added, price: plan.price + added };
+}
+
+function withDrop(plan: Plan, roof: boolean): Plan {
+  if (!roof) return plan;
+  const set = dropSet(plan.layout.mix.UP > 0);
+  const n = plan.copies;
+  const pipes = set.pipes * n;
+  const connectors = set.connectors * n;
+  const clips = set.clips * n;
+  const bends = set.bends * n;
+  const shoes = set.shoes * n;
+  const pipeAmount = Math.round(pipes * EAVE_PIPE.price * 100) / 100;
+  const connectorAmount = Math.round(connectors * EAVE_CONNECTOR.price * 100) / 100;
+  const clipAmount = Math.round(clips * EAVE_CLIP.price * 100) / 100;
+  const bendAmount = Math.round(bends * EAVE_BEND.price * 100) / 100;
+  const shoeAmount = Math.round(shoes * EAVE_SHOE.price * 100) / 100;
+  const added = pipeAmount + connectorAmount + clipAmount + bendAmount + shoeAmount;
+  return { ...plan, pipes, pipeAmount, connectors, connectorAmount, clips, clipAmount, bends, bendAmount, shoes, shoeAmount, material: plan.material + added, price: plan.price + added };
 }
 
 export function planLayout(layoutId: string, copies: number): Plan | null {
@@ -295,11 +362,27 @@ export function planPieces(counts: Partial<Record<PanelCode, number>>): Plan | n
     image: "",
     span: "Loose",
     cover: 0,
+    back: 0,
   };
   return finishPlan(layout, 1, byCode);
 }
 
 export function quotePlan(quote: {
+  layoutId: string;
+  copies: number;
+  pieces?: Partial<Record<PanelCode, number>>;
+  shellFloor?: "slab" | "ply";
+  shellRoof?: boolean;
+  asked?: number;
+}): Plan | null {
+  const live = livePlan(quote);
+  if (!live) return null;
+  if (typeof quote.asked !== "number" || !Number.isFinite(quote.asked) || quote.asked < 0) return live;
+  const price = Math.round(quote.asked);
+  return { ...live, price, contribution: price - live.material - live.labour };
+}
+
+function livePlan(quote: {
   layoutId: string;
   copies: number;
   pieces?: Partial<Record<PanelCode, number>>;
@@ -316,5 +399,9 @@ export function quotePlan(quote: {
   if (quote.shellFloor === "ply") byCode.FL += cover;
   if (quote.shellRoof) byCode.RF += cover;
   for (const code of CODES) byCode[code] += Math.max(0, Math.min(24, Math.floor(quote.pieces?.[code] ?? 0)));
-  return finishPlan(layout, count, byCode);
+  return withDrop(withGutter(withCorners(finishPlan(layout, count, byCode)), Boolean(quote.shellRoof)), Boolean(quote.shellRoof));
+}
+
+export function askedPrice(layout: Layout) {
+  return quotePlan({ layoutId: layout.id, copies: 1, shellFloor: "slab", shellRoof: true })?.price ?? 0;
 }

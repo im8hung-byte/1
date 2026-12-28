@@ -1,4 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { DOOR_COST, GLAZED_COST, SOLID_COST, UPPER_COST } from "@/lib/works";
+import { scaleOrBase } from "@/lib/scale";
+import { BENCH_MINUTES, labourOf, type BenchCode } from "@/lib/labour";
 
 export type PlantCode = "SO" | "GL" | "DR" | "SV" | "UP" | "FL" | "RF";
 
@@ -17,6 +20,7 @@ export type Plant = {
   taxInPrice: boolean;
   postPrice: number;
   anglePrice: number;
+  scale: number;
   direct: Direct;
   minutes: Record<PlantCode, number>;
   staff: Crew[];
@@ -32,29 +36,30 @@ export const DEFAULT_PLANT: Plant = {
   markup: 2,
   dayMinutes: 360,
   hands: 2,
-  gct: 0.165,
-  sct: 0.25,
+  gct: 0.15,
+  sct: 0,
   taxInPrice: false,
-  postPrice: 0,
+  postPrice: 16495,
   anglePrice: 10937.38,
+  scale: 100,
   direct: {
-    SO: { material: 17731.02, labour: 5900 },
-    GL: { material: 41800, labour: 9100 },
-    DR: { material: 48500, labour: 11800 },
-    SV: { material: 25000, labour: 7600 },
-    UP: { material: 9800, labour: 3700 },
-    FL: { material: 17731.02, labour: 5900 },
-    RF: { material: 9146.96, labour: 5900 },
+    SO: { material: SOLID_COST, labour: labourOf("SO") },
+    GL: { material: GLAZED_COST, labour: labourOf("GL") },
+    DR: { material: DOOR_COST, labour: labourOf("DR") },
+    SV: { material: SOLID_COST, labour: labourOf("SV") },
+    UP: { material: UPPER_COST, labour: labourOf("UP") },
+    FL: { material: SOLID_COST, labour: labourOf("FL") },
+    RF: { material: 9146.96, labour: labourOf("RF") },
   },
-  minutes: { SO: 162, GL: 240, DR: 276, SV: 204, UP: 90, FL: 162, RF: 162 },
+  minutes: { ...BENCH_MINUTES },
   staff: [{ id: "makers", name: "Makers", count: 2, minutes: 360 }],
   machines: [{ id: "bench", name: "Bench", count: 1, minutes: 720 }],
   materials: [
     { id: "stud", name: "2×4×16 treated", unit: "stick", price: 2317.5, onHand: 0 },
-    { id: "ply", name: "3/4 plywood sheet", unit: "sheet", price: 0, onHand: 0 },
+    { id: "ply", name: "3/4 treated sheathing, Home Depot ×3", unit: "sheet", price: 30029.66, onHand: 0 },
     { id: "zinc", name: "Zinc sheet, 10 ft", unit: "sheet", price: 2575, onHand: 0 },
     { id: "angle", name: "Steel angle 2×1/4, 6 m", unit: "bar", price: 10937.38, onHand: 0 },
-    { id: "post", name: "6×6 post, or 5×5 if that is the stick", unit: "post", price: 0, onHand: 0 },
+    { id: "post", name: "Greenwood 3×3 hollow section, 10 gauge", unit: "length", price: 16495, onHand: 0 },
   ],
 };
 
@@ -92,11 +97,12 @@ export function sanitizePlant(raw: unknown): Plant {
     markup: Math.min(6, Math.max(1, num(source.markup, 2))),
     dayMinutes: Math.min(720, Math.max(60, num(source.dayMinutes, 360))),
     hands: Math.min(80, Math.max(1, Math.floor(num(source.hands, 2)))),
-    gct: Math.min(0.5, Math.max(0, num(source.gct, 0.165))),
-    sct: Math.min(0.5, Math.max(0, num(source.sct, 0.25))),
+    gct: Math.min(0.5, Math.max(0, num(source.gct, 0.15))),
+    sct: Math.min(0.5, Math.max(0, num(source.sct, 0))),
     taxInPrice: Boolean(source.taxInPrice),
-    postPrice: Math.max(0, num(source.postPrice, 0)),
+    postPrice: Math.max(0, num(source.postPrice, DEFAULT_PLANT.postPrice)),
     anglePrice: Math.max(0, num(source.anglePrice, 10937.38)),
+    scale: scaleOrBase(source.scale),
     direct,
     minutes,
     staff: rows(source.staff, DEFAULT_PLANT.staff, (row, index) => ({
@@ -135,7 +141,37 @@ export function bootPlant() {
   booted = true;
   try {
     const saved = localStorage.getItem(PLANT_KEY);
-    if (saved) plant = sanitizePlant(JSON.parse(saved));
+    if (saved) {
+      plant = sanitizePlant(JSON.parse(saved));
+      const ply = plant.materials.find((item) => item.id === "ply");
+      if (ply && ply.name.includes("no printed price") && ply.price === 0) {
+        ply.name = "3/4 treated sheathing, Home Depot ×3";
+        ply.unit = "sheet";
+        ply.price = 30029.66;
+      }
+      const post = plant.materials.find((item) => item.id === "post");
+      if (post && (post.name.includes("Tank-Weld") || post.name.includes("6×6") || post.name.includes("5×5") || post.name.includes("K-Ban") || post.price === 12852)) {
+        post.name = "Greenwood 3×3 hollow section, 10 gauge";
+        post.unit = "length";
+        post.price = 16495;
+        plant.postPrice = 16495;
+      }
+      if (plant.direct.GL.material === 41800) plant.direct.GL.material = GLAZED_COST;
+      if (plant.direct.DR.material === 48500) plant.direct.DR.material = DOOR_COST;
+      if (plant.direct.SO.material === 17731.02) plant.direct.SO.material = SOLID_COST;
+      if (plant.direct.FL.material === 17731.02) plant.direct.FL.material = SOLID_COST;
+      if (plant.direct.SV.material === 25000) plant.direct.SV.material = SOLID_COST;
+      if (plant.direct.UP.material === 9800) plant.direct.UP.material = UPPER_COST;
+      const oldLabour: Record<BenchCode, number> = { SO: 5900, GL: 9100, DR: 11800, SV: 7600, UP: 3700, FL: 5900, RF: 5900 };
+      const minimumLabour: Record<BenchCode, number> = { SO: 1289.73, GL: 1910.72, DR: 2197.32, SV: 1624.11, UP: 716.52, FL: 1289.73, RF: 1289.73 };
+      for (const code of Object.keys(oldLabour) as BenchCode[]) {
+        if (plant.direct[code].labour === oldLabour[code] || plant.direct[code].labour === minimumLabour[code]) plant.direct[code].labour = labourOf(code);
+      }
+      if (plant.gct === 0.165 && plant.sct === 0.25) {
+        plant.gct = 0.15;
+        plant.sct = 0;
+      }
+    }
   } catch {
     plant = DEFAULT_PLANT;
   }
@@ -159,9 +195,9 @@ export function resetPlant() {
 
 export function sellOf(code: PlantCode, source = readPlant()) {
   const row = source.direct[code];
-  const net = Math.round((row.material + row.labour) * source.markup);
-  if (!source.taxInPrice) return net;
-  return Math.round(net * (1 + source.gct) * (1 + source.sct));
+  const net = Math.round((row.material + row.labour) * 2);
+  const priced = Math.round((net * scaleOrBase(source.scale)) / 100);
+  return priced;
 }
 
 export function dayOf(hands?: number, source = readPlant()) {

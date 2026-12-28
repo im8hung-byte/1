@@ -1,14 +1,15 @@
 import { create } from "zustand";
 import { quotePlan, dayCapacity, type PanelCode, type Plan } from "@/lib/catalog";
-import { readPlant } from "@/lib/plant";
+import { readPlant, savePlant } from "@/lib/plant";
+import { scaleOrBase, snapScale } from "@/lib/scale";
 import { setApplyingBook, setBookVersion } from "@/lib/book-channel";
-import { addSeat, createFounderAccount, endBookSession, signInAccount } from "@/lib/book";
+import { addSeat, createFounderAccount, endBookSession, openCustomerAccount, signInAccount } from "@/lib/book";
 import { DEFAULT_SWITCHES, ruleOn, type EvidenceFile, type RuleKey } from "@/lib/rules";
 
-export type QuoteStatus = "open" | "conditional" | "accepted" | "dispatched" | "settled" | "closed";
+export type QuoteStatus = "open" | "conditional" | "accepted" | "dispatched" | "settled" | "closed" | "recalled" | "display";
 export type FloorStage = "queued" | "cutting" | "assembled";
 export type TicketStatus = "queued" | "held" | "cut" | "assembled" | "issued";
-export type CashKind = "receivable" | "deposit" | "material" | "labour" | "purchase" | "settlement";
+export type CashKind = "receivable" | "deposit" | "material" | "labour" | "purchase" | "settlement" | "assurance" | "promote" | "card";
 
 export type Ticket = {
   id: string;
@@ -23,7 +24,7 @@ export type Buy = {
   quoteId: string;
   code: PanelCode;
   qty: number;
-  status: "open" | "received";
+  status: "open" | "received" | "cancelled";
 };
 
 export type CashLine = {
@@ -48,11 +49,15 @@ export type Quote = {
   slope?: "level" | "mild" | "steep";
   facing?: string;
   access?: "road" | "track" | "carry";
+  asked?: number;
+  scale?: number;
   owner?: string;
   status: QuoteStatus;
   floor: FloorStage;
   funded?: boolean;
   stock?: boolean;
+  away?: boolean;
+  repAsk?: boolean;
   created: string;
 };
 
@@ -126,6 +131,7 @@ type DeskState = {
   day: number;
   hands: number;
   taxPercent: number;
+  priceScale: number;
   users: ShopUser[];
   sessionId: string | null;
   sessionToken: string | null;
@@ -155,9 +161,12 @@ type DeskState = {
   signIn: (email: string, password: string) => Promise<string>;
   signOut: () => void;
   createFounder: (name: string, email: string, password: string) => Promise<string>;
+  openCustomer: (name: string, email: string, password: string) => Promise<string>;
   addUser: (name: string, email: string, password: string, role: "staff" | "customer") => Promise<string>;
   setHands: (hands: number) => string;
   setTaxPercent: (percent: number) => string;
+  setPriceScale: (percent: number) => string;
+  callBack: (id: string) => string;
   setPlanInput: (input: Record<string, unknown>) => string;
 };
 
@@ -219,6 +228,7 @@ export const useDesk = create<DeskState>()((set, get) => ({
       day: 1,
       hands: 2,
       taxPercent: 15,
+      priceScale: 100,
       users: [],
       sessionId: null,
       sessionToken: null,
@@ -281,8 +291,11 @@ export const useDesk = create<DeskState>()((set, get) => ({
       addQuote: (input) => {
         const user = currentUser(get());
         if (!user) return "";
+        const plan = quotePlan(input);
         const next: Quote = {
           ...input,
+          asked: plan?.price,
+          scale: scaleOrBase(readPlant().scale),
           owner: input.owner || user.email,
           id: id(),
           status: "open",
@@ -402,8 +415,8 @@ export const useDesk = create<DeskState>()((set, get) => ({
         if (!quote || (quote.status !== "accepted" && quote.status !== "conditional")) return "Only an accepted order can leave the floor.";
         if (!quote.funded) return "The books are still open. Settle before it leaves.";
         if (!quote.stock) {
-          if (floorOf(quote) !== "assembled") return "Assemble it before it leaves the floor.";
           const mine = (state.tickets ?? []).filter((item) => item.quoteId === quoteId);
+          if (!mine.length && floorOf(quote) !== "assembled") return "Assemble it before it leaves the floor.";
           if (mine.length && mine.some((item) => item.status !== "assembled" && item.status !== "issued")) {
             return "Every ticket has to be assembled first. Run the day.";
           }
@@ -485,9 +498,9 @@ export const useDesk = create<DeskState>()((set, get) => ({
       closeQuote: (quoteId) =>
         set((state) => ({
           quotes: state.quotes.map((item) =>
-            item.id === quoteId && (item.status === "open" || item.status === "conditional") ? { ...item, status: "closed" } : item,
+            item.id === quoteId && item.status === "open" ? { ...item, status: "closed" } : item,
           ),
-          events: state.quotes.some((item) => item.id === quoteId && (item.status === "open" || item.status === "conditional"))
+          events: state.quotes.some((item) => item.id === quoteId && item.status === "open")
             ? [stamp(`${quoteId} closed without a reservation.`), ...state.events].slice(0, 40)
             : state.events,
         })),
@@ -515,7 +528,7 @@ export const useDesk = create<DeskState>()((set, get) => ({
         if (!ruleOn(state.switches, "production")) return "Production is switched off.";
         const cap = dayCapacity(state.hands ?? 2);
         const accepted = state.quotes
-          .filter((item) => (item.status === "accepted" || item.status === "conditional") && item.funded && !item.stock)
+          .filter((item) => ((item.status === "accepted" || item.status === "conditional") && item.funded || item.status === "display" && !item.away) && !item.stock)
           .map((item) => item.id)
           .reverse();
         const tickets = (state.tickets ?? []).map((item) => ({ ...item }));
@@ -694,6 +707,17 @@ export const useDesk = create<DeskState>()((set, get) => ({
         rememberSeat(result.userId, result.token);
         return "";
       },
+      openCustomer: async (name, email, password) => {
+        const result = await openCustomerAccount({ data: { name, email, password } });
+        if (result.error) return result.error;
+        setApplyingBook(true);
+        setBookVersion(result.version);
+        set({ ...JSON.parse(result.bookJson), sessionId: result.userId, sessionToken: result.token });
+        setApplyingBook(false);
+        const { rememberSeat } = await import("./book-sync");
+        rememberSeat(result.userId, result.token);
+        return "";
+      },
       addUser: async (name, email, password, role) => {
         const token = get().sessionToken;
         if (!token) return "Sign in again.";
@@ -716,6 +740,41 @@ export const useDesk = create<DeskState>()((set, get) => ({
         if (denied) return denied;
         const next = Math.max(0, Math.min(30, Math.floor(percent)));
         set({ taxPercent: next });
+        return "";
+      },
+      setPriceScale: (percent) => {
+        const state = get();
+        const role = currentUser(state)?.role;
+        const allowed = role === "founder" || (role === "staff" && ruleOn(state.switches, "deputy"));
+        if (!allowed) return "Only the founder, or staff while deputy is on.";
+        const next = snapScale(percent);
+        if (next === null) return "The scale is 50 to 200, in steps of 5.";
+        set({ priceScale: next });
+        savePlant({ ...readPlant(), scale: next });
+        return "";
+      },
+      callBack: (quoteId) => {
+        const state = get();
+        const role = currentUser(state)?.role;
+        const allowed = role === "founder" || (role === "staff" && ruleOn(state.switches, "deputy"));
+        if (!allowed) return "Only the founder, or staff while deputy is on.";
+        const quote = state.quotes.find((item) => item.id === quoteId);
+        if (!quote || (quote.status !== "accepted" && quote.status !== "conditional" && quote.status !== "dispatched" && quote.status !== "display")) {
+          return "Call stock back only after it has been reserved.";
+        }
+        const plan = quotePlan(quote);
+        if (!plan) return "Unknown layout.";
+        set((current) => ({
+          quotes: current.quotes.map((item) => (item.id === quoteId ? { ...item, status: "recalled" as const, away: false } : item)),
+          stock: current.stock.map((row) => ({
+            ...row,
+            allocated: Math.max(0, row.allocated - (plan.byCode[row.code] ?? 0)),
+            finished: quote.stock ? (row.finished ?? 0) + (plan.byCode[row.code] ?? 0) : row.finished,
+          })),
+          tickets: (current.tickets ?? []).filter((item) => item.quoteId !== quoteId),
+          buys: (current.buys ?? []).map((item) => (item.quoteId === quoteId && item.status === "open" ? { ...item, status: "cancelled" as const } : item)),
+          events: [stamp(`${quoteId} back in inventory. ${plan.panels} cassettes are free.`), ...current.events].slice(0, 80),
+        }));
         return "";
       },
       setPlanInput: (input) => {
@@ -811,12 +870,14 @@ function withFloor(quotes: Quote[], tickets: Ticket[], quoteId: string) {
     : live.every((item) => item.status === "assembled")
       ? "assembled"
       : "cutting";
-  return quotes.map((item) => (item.id === quoteId && item.status === "accepted" ? { ...item, floor } : item));
+  return quotes.map((item) =>
+    item.id === quoteId && (item.status === "accepted" || item.status === "conditional" || item.status === "display") ? { ...item, floor } : item,
+  );
 }
 
 export function cashIn(cash: CashLine[] | undefined, quoteId: string) {
   return (cash ?? [])
-    .filter((item) => item.quoteId === quoteId && (item.kind === "deposit" || item.kind === "settlement"))
+    .filter((item) => item.quoteId === quoteId && (item.kind === "deposit" || item.kind === "settlement" || item.kind === "card"))
     .reduce((sum, item) => sum + item.amount, 0);
 }
 
@@ -853,7 +914,7 @@ function requireShop(state: { users?: ShopUser[]; sessionId?: string | null }) {
 export function reservedByOrders(quotes: Quote[]): Record<PanelCode, number> {
   const totals: Record<PanelCode, number> = { SO: 0, GL: 0, DR: 0, SV: 0, UP: 0, FL: 0, RF: 0 };
   for (const quote of quotes) {
-    if (quote.status !== "accepted" && quote.status !== "conditional" && quote.status !== "dispatched" && quote.status !== "settled") continue;
+    if (quote.status !== "accepted" && quote.status !== "conditional" && quote.status !== "dispatched" && quote.status !== "settled" && quote.status !== "display") continue;
     const plan = quotePlan(quote);
     if (!plan) continue;
     (Object.keys(totals) as PanelCode[]).forEach((code) => {
