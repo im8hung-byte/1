@@ -1,6 +1,6 @@
 // @ts-nocheck
 // 36-month workshop campaign from Source/Office/public/training/game.js, stopped before the page script.
-const types={SO:['Solid lower',47262,2.7],GL:['Louvre & glass',101800,4],DR:['Entry door',120600,4.6],SV:['Utility bay',65200,3.4],UP:['Upper solid',27000,1.5]},walls=['Front','Right','Rear','Left'],lens=[10,12,14,16,18,20],prices=[1644.99,1695.99,2317.50,2250,2750,3316.99]
+const types={SO:['Solid lower',24375,2.7],GL:['Louvre & glass',50965,4],DR:['Entry door',51627,4.6],SV:['Utility bay',25044,3.4],UP:['Upper solid',11728,1.5]},walls=['Front','Right','Rear','Left'],lens=[10,12,14,16,18,20],prices=[1644.99,1695.99,2317.50,2250,2750,3316.99]
 const frameSpec=Object.freeze({width:50,lower:98,upper:26,depth:3.5,joint:.125})
 function spanInches(n){return n*frameSpec.width+Math.max(0,n-1)*frameSpec.joint}
 function fit(n,target,ends){
@@ -61,7 +61,7 @@ return {u,own,lic,net:own-lic,gross,cap:u?(gross-fee*months)/u:null}
 }
 
 'use strict';
-const products=Object.entries({SO:[17731.02,5900,2],UP:[9800,3700,1],GL:[41800,9100,2],DR:[48500,11800,2],SV:[25000,7600,2]}).map(([sku,[other,labour,boards]])=>{
+const products=Object.entries({SO:[10897.96,1289.73,2],UP:[5147.46,716.52,1],GL:[23571.96,1910.72,2],DR:[23615.96,2197.32,2],SV:[10897.96,1624.11,2]}).map(([sku,[other,labour,boards]])=>{
  const [label,price,hours]=types[sku]
  return [sku,label,price,other,labour,hours,boards]
 })
@@ -182,7 +182,7 @@ const tasks=[
 ['Material buyer','One SO lower frame uses two boards at the Graham’s 2x4x16 price of J$2,317.50. How much timber cash does a batch of ten consume? Enter dollars and cents.',46350,'10 frames × 2 boards × J$2,317.50. Greenwood’s same stick is J$2,795 and is not used in this sum. Never charge the cross rails twice.'],
 ['Shop supervisor','The January 2027 reference starts 41 Neueklasse cassettes and ships 40. What is the yield as a percentage, rounded to two decimals?',97.56,'40 accepted divided by 41 started, multiplied by 100.'],
 ['Credit controller','June 2027 earns J$330,357.73 but adds J$858,166.40 to receivables. No capex or stock change. By how many dollars does cash fall?',527808.67,'The uncollected invoice is larger than profit. Subtract profit from the new receivable.'],
-['Cost accountant','At J$42,100 per Neueklasse cassette and J$28,296.93 per accepted unit, how many whole sales cover J$600,000 overhead with no other expenses?',44,'Divide overhead by J$13,803.07 and round up. Actual scrap, promotion and quality costs raise this threshold.'],
+['Cost accountant','At J$47,262 per solid cassette and J$28,296.93 per accepted unit, how many whole sales cover J$600,000 overhead with no other expenses?',32,'Divide overhead by J$18,965.07 and round up. Actual scrap, promotion and quality costs raise this threshold.'],
 ['Operations director','A kit earns J$80,000 and costs J$37,000 in addition to the shipped Neueklasse cassettes. With two kits per month, how many whole months cover J$520,000?',7,'Two kits yield J$86,000 monthly. Six months leave J$4,000 uncovered.'],
 ['Production manager','In the August 2028 reference, 364 hours remain after the storm. Production uses 328.79. How many hours are unspent?',35.21,'An extra cell would leave more time idle. Compare utilization with missed orders.'],
 ['Toolmaker','The fixture sells for J$410,000 with direct expense of J$255,000. During those hours you lose 12 cassette contributions of J$13,803.07 each. What is the signed net change in contribution?',-10636.84,'Subtract the displaced J$165,636.84 from fixture contribution of J$155,000.'],

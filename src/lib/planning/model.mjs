@@ -5,9 +5,9 @@ import source from './pilot.json' with { type: 'json' }
 export { source }
 const codes=['SO','GL','DR','SV','UP']
 const family={
- SO:{material:1773100,labour:590000,minutes:162},GL:{material:4180000,labour:910000,minutes:240},
- DR:{material:4850000,labour:1180000,minutes:276},SV:{material:2500000,labour:760000,minutes:204},
- UP:{material:980000,labour:370000,minutes:90}
+ SO:{material:1089796,labour:128973,minutes:162},GL:{material:2357196,labour:191072,minutes:240},
+ DR:{material:2361596,labour:219732,minutes:276},SV:{material:1089796,labour:162411,minutes:204},
+ UP:{material:514746,labour:71652,minutes:90}
 }
 export const money=(n,name='Money',max=1000000000000)=>integer(n,0,max,name)
 function integer(n,min,max,name){if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(name+' must be an integer from '+min+' to '+max);return n}

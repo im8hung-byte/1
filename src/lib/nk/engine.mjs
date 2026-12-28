@@ -1,6 +1,6 @@
 // @ts-nocheck
 // Original Bucht Werke planning sources, concatenated so the live site calls the same functions.
-const types={SO:['Solid lower',47262,2.7],GL:['Louvre & glass',101800,4],DR:['Entry door',120600,4.6],SV:['Utility bay',65200,3.4],UP:['Upper solid',27000,1.5]},walls=['Front','Right','Rear','Left'],lens=[10,12,14,16,18,20],prices=[1644.99,1695.99,2317.50,2250,2750,3316.99]
+const types={SO:['Solid lower',24375,2.7],GL:['Louvre & glass',50965,4],DR:['Entry door',51627,4.6],SV:['Utility bay',25044,3.4],UP:['Upper solid',11728,1.5]},walls=['Front','Right','Rear','Left'],lens=[10,12,14,16,18,20],prices=[1644.99,1695.99,2317.50,2250,2750,3316.99]
 const frameSpec=Object.freeze({width:50,lower:98,upper:26,depth:3.5,joint:.125})
 function spanInches(n){return n*frameSpec.width+Math.max(0,n-1)*frameSpec.joint}
 function fit(n,target,ends){
@@ -83,7 +83,8 @@ function estimateBW(p){
  validateBW(p)
  const n=p.walls.flat(),counts=codesBW.map((k,i)=>p.q*(i===4?(p.upper?n.length:0):n.filter(x=>x===i).length))
  const sum=arr=>arr.reduce((s,x,i)=>s+x*counts[i],0)
- return {counts,units:sum([1,1,1,1,1]),gross:sum(codesBW.map(k=>types[k][1])),hours:Math.round(10*sum(codesBW.map(k=>types[k][2])))/10,material:sum([17731,41800,48500,25000,9800]),labour:sum([5900,9100,11800,7600,3700]),boards:sum([2,2,2,2,1])}
+ const timber=(counts[0]+counts[1]+counts[2]+counts[3])*4635+counts[4]*2129
+ return {counts,units:sum([1,1,1,1,1]),gross:sum(codesBW.map(k=>types[k][1])),hours:Math.round(10*sum(codesBW.map(k=>types[k][2])))/10,material:sum([10897.96,23571.96,23615.96,10897.96,5147.46]),labour:sum([1289.73,1910.72,2197.32,1624.11,716.52]),boards:sum([2,2,2,2,1]),timber}
 }
 function positionBW(p,id){
  validateBW(p)
@@ -134,12 +135,12 @@ function forecastBW(s={},start=5000000,capacity=300,fixed=80055){
    if(!o.started){if(stock<o.boards)break;stock-=o.boards;o.started=true;materials+=o.material}
    let use=Math.min(time,o.work);time-=use;used+=use;o.work-=use
    if(o.work)break
-   queue.shift();gross+=o.bill;done++;wages+=Math.round(o.labour*o.factor);freight+=12000;care+=o.service?6500:0
+   queue.shift();gross+=o.bill;done++;wages+=Math.round(o.labour*o.factor);freight+=0;care+=0
    due.push({w:w+(s.lag||0),bill:o.bill})
   }
   let receipt=due.filter(x=>x.w===w).reduce((a,b)=>a+b.bill,0)
   ar+=gross-receipt
-  let purchase=Math.round((materials+issued*2067)*(s.cost||1)),out=fixed+wages+fees+purchase+freight+care
+  let purchase=Math.round(materials*(s.cost||1)),out=fixed+wages+fees+purchase+freight+care
   cash+=receipt-out;min=Math.min(min,cash);sales+=gross;received+=receipt;spent+=out;complete+=done;returns+=refund;hours+=used
   ledger.push({week:w,delivered:done,backlog:queue.length,hours:used/10,boardsOrdered:issued,stock,sales:gross,collections:receipt,refunds:refund,purchases:purchase,labour:wages,fixed,fees,freight,service:care,cash,receivables:ar})
  }
@@ -206,7 +207,7 @@ function portfolioBW(orders){
  const rows=orders.map(o=>{
   let e=offerBW(o),n=o.step,refund=n===16,paid=refund||n>=4&&n<15,done=n>=10&&n<15,working=paid&&!refund&&!done
   const fee=paid?Math.round(e.gross*.025):0,received=paid?e.gross:0,net=received-fee-(refund?e.gross:0)
-  let direct=done?e.material+e.boards*2067+Math.round(e.labour*(1+.25*o.reworks))+12000+(o.tickets||0)*6500:0
+  let direct=done?e.material+Math.round(e.labour*(o.rework?1.25:1)):0
   if(working){stock.pending++;stock.units+=e.units;stock.boards+=e.boards;stock.labour+=e.hours*(1+.25*o.reworks)}
   if(n===3)stock.openInvoices+=e.gross
   if(done)stock.delivered++
@@ -255,17 +256,17 @@ function policyPriceBW(burden,target=15,base=0){
 // New practice quotes only. The original cohort and already accepted quotes stay intact.
 function offerBW(o){
  const e=estimateBW(o.p),base=e.gross
- const direct=e.material+e.boards*2067+Math.round(e.labour*1.25)+12000+6500
- const ask=policyPriceBW(direct+1161,15,base)
+ const direct=Math.round(e.material+e.labour)
+ const ask=base
  if(o.step===1)e.gross=ask
  else if(o.step>=2&&Number.isSafeInteger(o.agreed)&&o.agreed>=base)e.gross=o.agreed
- return {...e,base,ask}
+ return {...e,base,ask,direct}
 }
 
 // Reproducible planning exercise. No provider or production calls.
 const NK21=(()=>{
-const rates=[10,25,50,100,250],defaults={target:15,fixed:80055,uplift:0,stock:2318,lag:5,lead:3,down:10,start:5000000,retention:100,over:0,volume:800,load:1000,pallet:12}
-const bounds={target:[0,50],fixed:[0,1e8],uplift:[-20,100],stock:[1,100000],lag:[0,60],lead:[0,60],down:[0,80],start:[0,1e10],retention:[0,100],over:[0,10000000],volume:[1,2000],load:[100,1000],pallet:[1,100]}
+const rates=[10,25,50,100,250],defaults={target:15,fixed:80055,uplift:0,stock:0,lag:5,lead:3,down:10,start:5000000,retention:100,over:0,volume:800,load:1000,pallet:12}
+const bounds={target:[0,50],fixed:[0,1e8],uplift:[-20,100],stock:[0,100000],lag:[0,60],lead:[0,60],down:[0,80],start:[0,1e10],retention:[0,100],over:[0,10000000],volume:[1,2000],load:[100,1000],pallet:[1,100]}
 const sum=(a,f)=>a.reduce((v,x)=>v+f(x),0)
 function settings(input){
  let c={...defaults,...input}
@@ -285,9 +286,10 @@ function set(c){
  })
 }
 function quote(e,c,reserve){
- const material=Math.round((e.material+e.boards*c.stock)*(100+c.uplift)/100)
+ const replacement=c.stock>0?e.boards*c.stock-e.timber:0
+ const material=Math.round((e.material+replacement)*(100+c.uplift)/100)
  const labour=Math.round(e.labour*(e.repeat?1.25:1))
- const direct=material+labour+12000+(e.ticket?6500:0)
+ const direct=material+labour
  const floor=Math.ceil((direct+reserve+.5)/(.975-c.target/100))
  const proposal=Math.max(e.gross,floor)
  return {material,labour,direct,floor,proposal,margin:(proposal-direct-reserve-Math.round(.025*proposal))/proposal}
