@@ -1,15 +1,13 @@
-# Render blueprint for this app.
-# Put this file in the repository root, then redeploy.
-# It builds a Node server and starts the file Render could not find:
-#   .output/server/index.mjs
 services:
   - type: web
-    name: Jacks Hill Enterprise
-    env: node
-    buildCommand: npm install && npm run build
-    startCommand: node .output/server/index.mjs
+    name: jacks-hill
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build:render
+    startCommand: npm start
+    healthCheckPath: /healthz
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: NITRO_PRESET
-        value: render_com
+      - key: HOST
+        value: 0.0.0.0

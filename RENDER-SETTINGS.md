@@ -1,6 +1,8 @@
 # Jack’s Hill — Render settings
 
-You do not need a Blueprint. A Blueprint only fills these boxes for you from `render.yaml`. An older version is an older copy of the files. Deploy that copy the same way.
+You do not need a Blueprint. A Blueprint only fills these boxes for you from `render.yaml`. An older copy is an older copy of the files. Deploy that copy the same way.
+
+A deploy is not started from here unless you clearly say to deploy. No commit is chosen, the build cache is not cleared, and auto-deploy is not changed, unless you say that too.
 
 ## Manual web service
 
@@ -22,6 +24,17 @@ Environment:
 | `HOST` | `0.0.0.0` |
 
 Render sets the port. Do not set a fixed port.
+
+## Deploying through the API
+
+`scripts/render-deploy.mjs` sends `POST /v1/services/{serviceId}/deploys`.
+
+It runs only when both are true:
+
+1. You have said to deploy.
+2. `RENDER_API_KEY` and `RENDER_SERVICE_ID` are set.
+
+It deploys the latest commit on the connected branch and does not clear the cache. `--commit` and `--clear-cache` are used only when you name them. The key is not written into the project.
 
 ## After it deploys
 
