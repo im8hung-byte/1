@@ -1,0 +1,534 @@
+{
+  "at": "2026-12-26T03:53:58.129Z",
+  "results": {
+    "21": true,
+    "assurance": true,
+    "balanced": true,
+    "callout": true,
+    "capital": true,
+    "commercial-ui": true,
+    "company": true,
+    "components": true,
+    "consolidation": true,
+    "consolidationLots": true,
+    "continuity": true,
+    "cover": true,
+    "dashboard": true,
+    "deskops": true,
+    "digital": true,
+    "dispatch": true,
+    "enterprise": true,
+    "frame": true,
+    "garage": true,
+    "gen2": true,
+    "ground": true,
+    "haul": true,
+    "intake": true,
+    "integrated": true,
+    "library": true,
+    "line": true,
+    "margin": true,
+    "mill": true,
+    "neue": true,
+    "operating": true,
+    "outbound": true,
+    "pairs": true,
+    "parity": true,
+    "pipeline": true,
+    "practice": true,
+    "premises": true,
+    "receipts": true,
+    "recovery": true,
+    "relief": true,
+    "repeat": true,
+    "resilience": true,
+    "sequence": true,
+    "service": true,
+    "showroom": true,
+    "spares": true,
+    "staging": true,
+    "standard": true,
+    "storage": true,
+    "supplier145": true,
+    "timing": true,
+    "waves": true,
+    "workspace": true,
+    "core": true
+  },
+  "score": 98,
+  "passed": 48,
+  "total": 49,
+  "divisions": [
+    {
+      "name": "Product engineering",
+      "page": "workspace.html",
+      "weight": 15,
+      "earned": 15,
+      "checks": [
+        {
+          "label": "Standard frame and joint dimensions",
+          "tests": [
+            "standard"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Layout and envelope clearances",
+          "tests": [
+            "gen2"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Elevation and DXF export",
+          "tests": [
+            "gen2"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Catalogue parity and wall schedule validation",
+          "tests": [
+            "workspace",
+            "standard"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Serial trace from panel to all four rails",
+          "tests": [
+            "frame"
+          ],
+          "status": "Pass"
+        }
+      ]
+    },
+    {
+      "name": "Manufacturing engineering",
+      "page": "manufacturing.html",
+      "weight": 15,
+      "earned": 15,
+      "checks": [
+        {
+          "label": "Cut feasibility and material balance",
+          "tests": [
+            "frame",
+            "mill"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Cell sequence, capacity and rework",
+          "tests": [
+            "assurance",
+            "21",
+            "line"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Ten-job sequencing under collection delays",
+          "tests": [
+            "sequence"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Component cost and lot reconciliation",
+          "tests": [
+            "components"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Yield, inspection holds and dispatch release",
+          "tests": [
+            "operating",
+            "company",
+            "core"
+          ],
+          "status": "Pass"
+        }
+      ]
+    },
+    {
+      "name": "Software and infrastructure",
+      "page": "operating.html#restore",
+      "weight": 15,
+      "earned": 15,
+      "checks": [
+        {
+          "label": "Account roles and private data isolation",
+          "tests": [
+            "service",
+            "enterprise",
+            "core"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Stale writes and user-specific drafts",
+          "tests": [
+            "ground",
+            "continuity"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Five-table restore with financial reconciliation",
+          "tests": [
+            "operating",
+            "core"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Resilience and load simulation",
+          "tests": [
+            "resilience",
+            "21"
+          ],
+          "status": "Pass"
+        }
+      ]
+    },
+    {
+      "name": "Financial engineering",
+      "page": "capital.html",
+      "weight": 10,
+      "earned": 8,
+      "checks": [
+        {
+          "label": "One margin standard across 80 cases",
+          "tests": [
+            "parity",
+            "margin",
+            "capital",
+            "showroom"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Cash and credit through runoff",
+          "tests": [
+            "capital",
+            "timing",
+            "integrated",
+            "receipts",
+            "staging",
+            "waves",
+            "repeat",
+            "premises",
+            "cover",
+            "balanced",
+            "dispatch",
+            "pairs",
+            "consolidationLots",
+            "storage",
+            "outbound",
+            "haul",
+            "recovery",
+            "spares",
+            "relief",
+            "callout"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Balanced journals and refund handling",
+          "tests": [
+            "company",
+            "intake"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Promotion costs and unchanged customer billing",
+          "tests": [
+            "core"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Merchant settlement and reversal",
+          "tests": [],
+          "status": "Open",
+          "next": "Reconcile an authorised provider transaction, processing fee, bank settlement and refund against the ledger. Training receipts are excluded."
+        }
+      ]
+    },
+    {
+      "name": "Commercial development",
+      "page": "development.html",
+      "weight": 10,
+      "earned": 10,
+      "checks": [
+        {
+          "label": "Opportunity stages and access restrictions",
+          "tests": [
+            "pipeline"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Volume pricing and funding exposure",
+          "tests": [
+            "pipeline",
+            "commercial-ui"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Mixed-design and invalid brief rejection",
+          "tests": [
+            "neue",
+            "workspace"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Quote and commercial release controls",
+          "tests": [
+            "capital",
+            "core"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "First-ten register and closure criteria",
+          "tests": [
+            "ground",
+            "core"
+          ],
+          "status": "Pass"
+        }
+      ]
+    },
+    {
+      "name": "Customer experience",
+      "page": "design.html",
+      "weight": 10,
+      "earned": 10,
+      "checks": [
+        {
+          "label": "Design selection and handoff",
+          "tests": [
+            "neue",
+            "assurance"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Studio rotation, finish controls and fallback",
+          "tests": [
+            "garage"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Save, reload and decline recovery",
+          "tests": [
+            "practice"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Order completion, cancellation and refunds",
+          "tests": [
+            "practice",
+            "core"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Service follow-up and customer-only closure",
+          "tests": [
+            "company"
+          ],
+          "status": "Pass"
+        }
+      ]
+    },
+    {
+      "name": "Procurement and logistics",
+      "page": "operating.html#supply",
+      "weight": 10,
+      "earned": 10,
+      "checks": [
+        {
+          "label": "38-line import, duplicate and specification checks",
+          "tests": [
+            "workspace",
+            "intake"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Landed-price selection and expiry",
+          "tests": [
+            "intake",
+            "operating",
+            "supplier145"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Stock movements, holds and issue limits",
+          "tests": [
+            "deskops"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Packing quantities and unique serials",
+          "tests": [
+            "workspace",
+            "21"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Dispatch permissions and receipt trace",
+          "tests": [
+            "core",
+            "company"
+          ],
+          "status": "Pass"
+        }
+      ]
+    },
+    {
+      "name": "Governance and succession",
+      "page": "team.html",
+      "weight": 5,
+      "earned": 5,
+      "checks": [
+        {
+          "label": "Founder-only decisions and revocation",
+          "tests": [
+            "service"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Separate reviewers and no self-approval",
+          "tests": [
+            "ground",
+            "enterprise"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Delegated limits and reserved decisions",
+          "tests": [
+            "deskops"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Handover register and stale-update protection",
+          "tests": [
+            "deskops"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Score history and withdrawal controls",
+          "tests": [
+            "ground"
+          ],
+          "status": "Pass"
+        }
+      ]
+    },
+    {
+      "name": "Documentation and training",
+      "page": "library.html",
+      "weight": 5,
+      "earned": 5,
+      "checks": [
+        {
+          "label": "Publication integrity and readable text",
+          "tests": [
+            "library"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Office routes and local resource checks",
+          "tests": [
+            "library",
+            "consolidation"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "36-month training replay and reset",
+          "tests": [
+            "assurance"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Customer and staff rehearsal isolation",
+          "tests": [
+            "core"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Operating records, exports and evidence reminders",
+          "tests": [
+            "operating",
+            "ground"
+          ],
+          "status": "Pass"
+        }
+      ]
+    },
+    {
+      "name": "Licensing and expansion",
+      "page": "workshop/index.html?station=6",
+      "weight": 5,
+      "earned": 5,
+      "checks": [
+        {
+          "label": "Partner schedule and backup validation",
+          "tests": [
+            "consolidation"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Make versus license cost comparison",
+          "tests": [
+            "assurance"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Partner trial quality reset and retention",
+          "tests": [
+            "consolidation"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Batch royalties, duplicate protection and sign-off",
+          "tests": [
+            "deskops"
+          ],
+          "status": "Pass"
+        },
+        {
+          "label": "Scaling scenarios and capacity limits",
+          "tests": [
+            "21",
+            "resilience"
+          ],
+          "status": "Pass"
+        }
+      ]
+    }
+  ]
+}

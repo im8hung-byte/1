@@ -1,0 +1,32 @@
+export const DELIVERED = [
+  ["Customer offer", "Public showroom with selectable wall layouts and downloadable estimates."],
+  ["Product definition", "Five Neueklasse cassette codes, dimensions and serial rules."],
+  ["Order management", "Role-specific office, briefs and an order register."],
+  ["Cost controls", "A 15% quote margin after fees. No credit without terms."],
+  ["Procurement preparation", "Ten of the 38 lines have a works cost from a released price. The rest are cut here and still have no price. Neueklasse cassettes are assembled from these lines."],
+  ["Factory planning", "The register, the day, and the cell list."],
+  ["Dispatch planning", "Serials, racks and a practice load signature."],
+  ["Financial planning", "Cash lines, deposits and settlement by the founder."],
+  ["Training", "A practice month and the nine-stage walk."],
+  ["Service design", "A service stage. No live case."],
+] as const;
+
+export const OPEN = [
+  ["Legal registration", "Founder", "The entity and its right to trade are not confirmed here."],
+  ["Trademark clearance", "Founder", "No written clearance for the names."],
+  ["Engineering certification", "Technical lead", "No signed drawing for a physical build."],
+  ["Commercial approvals", "Founder", "No authority to sell is on file."],
+  ["Site and premises", "Operations", "No premises or insurance record."],
+  ["Supplier pricing", "Purchasing", "The nut is J$13.42 and the flash band is J$328.56, both Graham’s, neither signed. The insect screen still has no printed price. Formed flashing, the sill, and the screen are still open."],
+  ["Working capital", "Finance", "No funding letter."],
+  ["Merchant and bank", "Finance", "Merchant host missing."],
+  ["Accounting close", "Finance", "No independent period close."],
+  ["Staff separation", "Management", "Roles exist. They are not a witnessed test."],
+  ["Hosted recovery", "Systems", "No isolated restore of a private snapshot."],
+  ["Physical trials", "Production", "No measured batch."],
+  ["Carrier acceptance", "Dispatch", "No signed carrier."],
+  ["After-sales readiness", "Service", "No warranty stock check."],
+  ["Repeatable margin", "Finance", "No three closed profitable months."],
+  ["Partner run", "Manufacturing", "No licensed batch."],
+  ["Founder-independent cycle", "Management", "No deputy has closed a cycle."],
+] as const;
